@@ -1,8 +1,6 @@
 # FoodTaste product spec
 
-Status: **draft, waiting for approval** (2026-12-28). Phases are in [roadmap.md](roadmap.md).
-
-Items marked **(proposed)** are choices not discussed yet. Change any of them.
+Status: **approved** (2026-12-28). Phases are in [roadmap.md](roadmap.md).
 
 ## 1. What it is
 
@@ -17,7 +15,7 @@ A social food diary. You log the exact dish you ate, or the whole place, rate it
 
 | Role | Can |
 |---|---|
-| Visitor (not signed in) | Read public pages and search **(proposed)** |
+| Visitor (not signed in) | Read public pages and search |
 | User | Log, rate, review, follow, comment, make lists, add places and dishes, report |
 | Moderator | Review reports, hide content, edit and merge places and dishes |
 | Admin | Everything a moderator can, plus manage moderators, cities and countries |
@@ -40,7 +38,7 @@ A place with one location simply has one branch. The app does not show the word 
 1. Choose a branch (search, or pick from those nearby).
 2. Choose a dish, add a missing one, or log the place as a whole.
 3. Rate from 1 to 10, whole numbers.
-4. Optional: review (up to 2,000 characters), "worth the price?" (yes or no), price paid, up to 4 photos **(proposed)**, visit date (today by default).
+4. Optional: review (up to 2,000 characters), "worth the price?" (yes or no), price paid, up to 4 photos, visit date (today by default).
 
 Only the branch and the rating are required. A user can edit or delete their own logs.
 
@@ -70,10 +68,10 @@ Only the branch and the rating are required. A user can edit or delete their own
 
 ### Ratings
 - A dish's score counts **only each user's latest rating** of it, so logging ten times does not count ten times.
-- A place's score comes from **whole-place logs only**, not from its dish ratings. The place page shows both separately. **(proposed)**
-- An average is shown from 3 ratings up. Below that, the page shows the number of ratings. **(proposed)**
+- A place's score comes from **whole-place logs only**, not from its dish ratings. The place page shows both separately.
+- An average is shown from 3 ratings up. Below that, the page shows the number of ratings.
 - "Top" lists use a weighted score, so one 10/10 does not beat fifty ratings averaging 9.
-- Private users' ratings count in averages, without showing who they are. **(proposed)**
+- Private users' ratings count in averages, without showing who they are.
 
 ### Prices
 - The price belongs to a dish at a branch. A dish page shows the latest reported price with its date.
@@ -83,7 +81,7 @@ Only the branch and the rating are required. A user can edit or delete their own
 - Any signed-in user can add them.
 - Before saving, the app shows similar names, including the same name in the other alphabet.
 - Names are stored in Georgian and English. One of the two is enough to start.
-- Daily limits on new additions, to stop spam. **(proposed)**
+- Daily limits on new additions, to stop spam.
 - A moderator can merge duplicates. Logs move to the kept entry and old links redirect.
 - A closed place stays visible and is marked closed.
 
@@ -124,7 +122,7 @@ Only the branch and the rating are required. A user can edit or delete their own
 | Moderation queue | `/admin` | No |
 | Terms, privacy, contact | `/terms`, `/privacy`, `/contact` | Yes |
 
-The language prefix in addresses is decided in the architecture document.
+Every address starts with the language (`/ka` or `/en`).
 
 ## 7. Data
 

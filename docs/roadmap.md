@@ -43,7 +43,7 @@ Screens before phase 5 look plain on purpose. They still use tokens and shared c
 | # | Phase | Contents | Done when |
 |---|---|---|---|
 | 0 | Spec and decisions | Product spec, data model, architecture, decision records | You have approved them |
-| 1 | Foundations | Monorepo, layer lint rules, CI, local Postgres, API and web skeletons, plain starter tokens, Georgian and English setup, first deploy | One request works from the live web page to the database |
+| 1 | Foundations | Monorepo, layer lint rules, CI, local Postgres, API and web skeletons, plain starter tokens, Georgian and English setup | One request works from the web page to the database, on your computer |
 | 2 | Accounts | Email and Google sign-in, sessions, profile, privacy setting, account deletion | A person can register, sign in and delete their account |
 | 3 | Places and dishes | Countries, cities, places, branches, dishes, OpenStreetMap import, search, duplicate handling, public pages | Real Kutaisi places are findable in both languages |
 | 4 | Logging | 1 to 10 rating, "worth the price?", photo, review, diary, report button, hiding content | A person can log a dish and see it in their diary |
@@ -66,5 +66,5 @@ From the [App Review Guidelines](https://developer.apple.com/app-store/review/gu
 
 ## Not decided yet
 
-- Hosting and photo storage (phase 1, with real current prices).
+- Where the web and API run; decided before the first deploy, at the latest in phase 8 (see `adr/0006-free-hosting.md`).
 - Final name.
