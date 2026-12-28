@@ -43,6 +43,7 @@ A module uses another only through the service it exports, never its repository 
 - REST under `/api/v1`. Within v1, only additions.
 - Input is validated against the schema in `packages/contracts`. OpenAPI is generated from the same schemas (library chosen in phase 1).
 - Errors: `{ code, message, requestId, details? }`. `code` is stable; clients translate it.
+- Exception: `/api/v1/health` answers with its own status body, also on 503.
 - Lists: `{ data, nextCursor }`, cursor paging.
 - Time is UTC ISO 8601. A visit date is a plain `YYYY-MM-DD`.
 - Text is stored as written; language choice is the client's (`name.ka`, `name.en`).

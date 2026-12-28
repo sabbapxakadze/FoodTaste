@@ -1,0 +1,6 @@
+{
+  "name": "@foodtaste/config",
+  "private": true,
+  "version": "0.0.0",
+  "exports": { "./tsconfig.node.json": "./tsconfig.node.json" }
+}

@@ -1,0 +1,19 @@
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { z } from 'zod';
+
+const envSchema = z.object({
+  DATABASE_URL: z.url(),
+  PORT: z.coerce.number().int().default(3001),
+});
+
+export type Config = z.infer<typeof envSchema>;
+
+export const CONFIG = Symbol('CONFIG');
+
+export function loadConfig(): Config {
+  // The repository's .env. Variables already set in the environment win.
+  const envFile = fileURLToPath(new URL('../../../../.env', import.meta.url));
+  if (existsSync(envFile)) process.loadEnvFile(envFile);
+  return envSchema.parse(process.env);
+}

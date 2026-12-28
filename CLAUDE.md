@@ -31,4 +31,6 @@ Inside `apps/*` and `packages/*`, the folder's own `CLAUDE.md` has its local rul
 
 ## Current state
 
-Phase 0 (documents). No code yet.
+Phase 1 (foundations). Done: one request from web page to database (`/api/v1/health`). Next: lint layer rules and CI, then starter tokens and Georgian/English.
+
+Run: see `README.md`.

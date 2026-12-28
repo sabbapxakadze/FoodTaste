@@ -1,0 +1,23 @@
+{
+  "name": "@foodtaste/api-client",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch --preserveWatchOutput",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@foodtaste/config": "workspace:*"
+  },
+  "dependencies": {
+    "@foodtaste/contracts": "workspace:*"
+  }
+}
