@@ -1,0 +1,23 @@
+{
+  "name": "@foodtaste/tokens",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./tokens.css": "./dist/tokens.css"
+  },
+  "scripts": {
+    "build": "tsc && node dist/build-css.js",
+    "dev": "pnpm run \"/^dev:/\"",
+    "dev:ts": "tsc --watch --preserveWatchOutput",
+    "dev:css": "node --watch dist/build-css.js",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@foodtaste/config": "workspace:*"
+  }
+}

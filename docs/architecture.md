@@ -19,7 +19,7 @@ apps/mobile          Expo (phase 9)
 packages/contracts   Zod schemas and types for every request and response
 packages/api-client  typed API calls used by web and mobile
 packages/tokens      design tokens
-packages/config      shared TypeScript and lint settings
+packages/config      shared TypeScript settings (lint: eslint.config.js at the root)
 e2e                  Playwright tests
 ```
 

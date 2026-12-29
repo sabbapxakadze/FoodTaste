@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next';
+import createNextIntlPlugin from 'next-intl/plugin';
 
 const apiUrl = process.env.API_URL ?? 'http://localhost:3001';
 
@@ -12,4 +13,5 @@ const config: NextConfig = {
   },
 };
 
-export default config;
+// next-intl looks for request.ts in src/i18n by default; ours is in src/shared.
+export default createNextIntlPlugin('./src/shared/i18n/request.ts')(config);

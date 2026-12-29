@@ -1,0 +1,12 @@
+{
+  "HomePage": {
+    "tagline": "შეაფასე კონკრეტული კერძი ან ადგილი.",
+    "checking": "მოწმდება...",
+    "apiUnreachable": "API: მიუწვდომელია",
+    "databaseUp": "API: მუშაობს. მონაცემთა ბაზა: მუშაობს.",
+    "databaseDown": "API: მუშაობს. მონაცემთა ბაზა: არ მუშაობს."
+  },
+  "LanguageSwitcher": {
+    "label": "ენა"
+  }
+}

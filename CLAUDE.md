@@ -7,6 +7,7 @@ A social food diary: log and rate the exact dish or place. Georgia first, Georgi
 - **Never commit or push.** Suggest a commit title; the owner commits.
 - Explain the approach before writing non-trivial code. Explain new concepts simply.
 - One slice per session (database to screen, with tests). No silent extra scope.
+- Parallel agents only on separate folders, without touching `package.json` or the lockfile. Explain every part at the end.
 - Say what was checked and what was not.
 - Business rules live in the API only. Web and mobile are clients of the same API.
 - Changing a decision means a new record in `docs/adr/`.
@@ -31,6 +32,6 @@ Inside `apps/*` and `packages/*`, the folder's own `CLAUDE.md` has its local rul
 
 ## Current state
 
-Phase 1 (foundations). Done: one request from web page to database (`/api/v1/health`). Next: lint layer rules and CI, then starter tokens and Georgian/English.
+Phase 1 (foundations). Done: health check from web to database, lint layer rules, CI workflow (not yet run on GitHub), starter tokens, Georgian/English. Next: phase 2 (accounts).
 
 Run: see `README.md`.

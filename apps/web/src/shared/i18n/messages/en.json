@@ -1,0 +1,12 @@
+{
+  "HomePage": {
+    "tagline": "Rate the exact dish or place.",
+    "checking": "Checking...",
+    "apiUnreachable": "API: unreachable",
+    "databaseUp": "API: working. Database: working.",
+    "databaseDown": "API: working. Database: not working."
+  },
+  "LanguageSwitcher": {
+    "label": "Language"
+  }
+}
