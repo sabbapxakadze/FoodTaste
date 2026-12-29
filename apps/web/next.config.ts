@@ -9,6 +9,8 @@ const config: NextConfig = {
   agentRules: false,
   experimental: { agentUpgrade: false },
   poweredByHeader: false,
+  // The development server prints requests; the nearby search carries a position, so it is left out.
+  logging: { incomingRequests: { ignore: [/places\/nearby/] } },
   // Pages get a fuller Content-Security-Policy from proxy.ts, which replaces this one.
   async headers() {
     return [
@@ -19,7 +21,7 @@ const config: NextConfig = {
           { key: 'X-Content-Type-Options', value: 'nosniff' },
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' },
-          { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+          { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(self)' },
         ],
       },
     ];

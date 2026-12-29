@@ -1,0 +1,126 @@
+'use client';
+
+import { createDishRequestSchema, dishCategorySchema, type Branch } from '@foodtaste/contracts';
+import { useLocale, useTranslations } from 'next-intl';
+import { useState } from 'react';
+import { SignedInOnly } from '../../../entities/session';
+import { SimilarList, useSimilar } from '../../../features/confirm-similar';
+import { api } from '../../../shared/api';
+import { useRouter } from '../../../shared/i18n';
+import {
+  localAddress,
+  optionalPrice,
+  optionalText,
+  useForm,
+  useHydrated,
+} from '../../../shared/lib';
+import { FormAlert, SelectField, styles, SubmitButton, TextField } from '../../../shared/ui';
+
+interface Props {
+  place: string;
+  /** Those of the city the person came from, or all. */
+  branches: Branch[];
+  currency?: string;
+  initial?: string;
+}
+
+const FIELDS = ['nameKa', 'nameEn', 'price'];
+
+export function AddDishForm(props: Props) {
+  const next = `/places/${props.place}/dishes/new`;
+  return (
+    <SignedInOnly next={props.initial ? `${next}?city=${props.initial}` : next}>
+      <Form {...props} />
+    </SignedInOnly>
+  );
+}
+
+function Form({ place, branches, currency }: Props) {
+  const t = useTranslations('AddDish');
+  const tPlace = useTranslations('PlacePage');
+  const locale = useLocale();
+  const router = useRouter();
+  const ready = useHydrated();
+  const similar = useSimilar();
+  // With one branch there is nothing to choose.
+  const [branchId, setBranchId] = useState(branches.length === 1 ? branches[0]!.id : '');
+  const branch = branches.find((b) => b.id === branchId) ?? branches[0];
+  const address = branch ? `/${branch.countryCode}/${branch.citySlug}/${place}` : '/';
+
+  const { formProps, errors, pending } = useForm({
+    schema: createDishRequestSchema,
+    read: (data) => ({
+      nameKa: optionalText(data.get('nameKa')),
+      nameEn: optionalText(data.get('nameEn')),
+      category: data.get('category'),
+      branchId: branchId || undefined,
+      price: optionalPrice(data.get('price')),
+    }),
+    send: async (input) => {
+      const created = await similar.add(
+        [input.nameKa, input.nameEn],
+        (name) => api.getSimilarDishes(place, name),
+        (confirmedNotDuplicate) => api.createDish(place, { ...input, confirmedNotDuplicate }),
+      );
+      if (created) router.push(`${address}/${created.slug}`);
+    },
+    explain: (error) =>
+      error.code === 'too_many_requests' ? { fields: { limit: 'daily' } } : undefined,
+  });
+
+  return (
+    <form
+      {...formProps}
+      className={styles.stack}
+      onChange={(event) => {
+        const name = (event.target as Element).getAttribute('name') ?? '';
+        if (['nameKa', 'nameEn'].includes(name)) similar.reset();
+      }}
+    >
+      <FormAlert errors={errors} fields={FIELDS} />
+      <p className={styles.hint}>{t('nameHelp')}</p>
+      <TextField label={t('nameKa')} name="nameKa" lang="ka" maxLength={120} error={errors.fields.nameKa} />
+      <TextField label={t('nameEn')} name="nameEn" lang="en" maxLength={120} error={errors.fields.nameEn} />
+      <SelectField label={t('category')} name="category">
+        {dishCategorySchema.options.map((value) => (
+          <option key={value} value={value}>
+            {tPlace(`dishCategory.${value}`)}
+          </option>
+        ))}
+      </SelectField>
+      {branches.length > 1 && (
+        <SelectField
+          label={t('branch')}
+          hint={t('branchHint')}
+          name="branchId"
+          value={branchId}
+          onChange={(event) => setBranchId(event.target.value)}
+        >
+          <option value="">{t('noBranch')}</option>
+          {branches.map((b) => (
+            <option key={b.id} value={b.id}>
+              {localAddress(b, locale).text || `${b.lat.toFixed(4)}, ${b.lng.toFixed(4)}`}
+            </option>
+          ))}
+        </SelectField>
+      )}
+      <TextField
+        label={currency ? t('priceIn', { currency }) : t('price')}
+        name="price"
+        inputMode="decimal"
+        error={errors.fields.price}
+      />
+      {similar.similar ? (
+        <SimilarList
+          entries={similar.similar}
+          href={(slug) => `${address}/${slug}`}
+          onConfirm={similar.confirm}
+        />
+      ) : (
+        <SubmitButton pending={pending} ready={ready}>
+          {t('submit')}
+        </SubmitButton>
+      )}
+    </form>
+  );
+}

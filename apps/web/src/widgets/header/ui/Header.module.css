@@ -21,6 +21,12 @@
   gap: var(--space-md);
 }
 
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+}
+
 .link {
   color: var(--color-accent);
 }

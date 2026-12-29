@@ -8,6 +8,7 @@ import { connection } from 'next/server';
 import type { ReactNode } from 'react';
 import { SessionProvider } from '../../entities/session';
 import { routing } from '../../shared/config';
+import { Footer } from '../../widgets/footer';
 import { Header } from '../../widgets/header';
 
 // Downloaded at build time and served by us. Covers Georgian and Latin letters.
@@ -32,6 +33,7 @@ export async function RootLayout({ children }: { children: ReactNode }) {
           <SessionProvider>
             <Header />
             {children}
+            <Footer />
           </SessionProvider>
         </NextIntlClientProvider>
       </body>

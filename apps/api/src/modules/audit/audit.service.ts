@@ -21,7 +21,10 @@ export type AuditAction =
   | 'account_deleted'
   | 'account_delete_failed'
   | 'provider_linked'
-  | 'privacy_changed';
+  | 'privacy_changed'
+  | 'place_added'
+  | 'branch_added'
+  | 'dish_added';
 
 export interface AuditEvent {
   action: AuditAction;
@@ -29,6 +32,8 @@ export interface AuditEvent {
   reason?: string;
   actorId?: string;
   ip?: string;
+  targetType?: string;
+  targetId?: string;
 }
 
 const IP_KEPT_DAYS = 90;
@@ -44,6 +49,11 @@ export class AuditService {
   /** Pass the transaction when the event belongs to a change, so both are saved or neither. */
   async record(event: AuditEvent, executor?: Executor) {
     await this.repository.add(event, executor);
+  }
+
+  /** How often this person did this in the last 24 hours. */
+  countLastDay(actorId: string, action: AuditAction, executor: Executor) {
+    return this.repository.countLastDay(actorId, action, executor);
   }
 
   /** There is no scheduler, so this is called from ordinary requests and runs once a day. */

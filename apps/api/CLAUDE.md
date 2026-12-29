@@ -4,7 +4,7 @@ NestJS. All business rules live here.
 
 ```
 src/modules/<name>/  controller (HTTP only), service (rules), repository (queries only)
-                     auth, users, audit (security record), rate-limit, health
+                     auth, users, geo, places (with search), audit (security record), rate-limit, health
 src/infra/           config, database, schema.ts (all tables), drizzle/ holds migrations
 src/common/          errors, input checking (ZodPipe), request id and logging
 src/setup.ts         app settings shared with tests

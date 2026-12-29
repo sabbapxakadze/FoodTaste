@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react';
 import { useSession } from '../../../entities/session';
 import { api } from '../../../shared/api';
 import { Link, useRouter } from '../../../shared/i18n';
-import { useForm, useHydrated } from '../../../shared/lib';
+import { safeNext, useForm, useHydrated } from '../../../shared/lib';
 import { FormAlert, Page, PasswordField, styles, SubmitButton, TextField } from '../../../shared/ui';
 
 export function LoginPage() {
@@ -27,9 +27,11 @@ export function LoginPage() {
     );
   }, []);
 
+  const next = safeNext(params?.get('next')) ?? '/account';
+
   useEffect(() => {
-    if (session.status === 'signed-in') router.replace('/account');
-  }, [session.status, router]);
+    if (session.status === 'signed-in') router.replace(next);
+  }, [session.status, next, router]);
 
   const { formProps, errors, pending } = useForm({
     schema: loginRequestSchema,

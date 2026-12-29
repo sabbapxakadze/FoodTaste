@@ -1,17 +1,20 @@
 {
   "HomePage": {
     "tagline": "Rate the exact dish or place.",
-    "checking": "Checking...",
-    "apiUnreachable": "API: unreachable",
-    "databaseUp": "API: working. Database: working.",
-    "databaseDown": "API: working. Database: not working."
+    "description": "Find restaurants, cafes and fast food in Georgia, with their dishes and prices.",
+    "cities": "Cities",
+    "noCities": "There are no cities yet."
   },
   "LanguageSwitcher": {
     "label": "Language"
   },
   "Header": {
     "account": "Account",
-    "signIn": "Sign in"
+    "signIn": "Sign in",
+    "menu": "Main menu",
+    "search": "Search",
+    "nearby": "Nearby",
+    "addPlace": "Add a place"
   },
   "Titles": {
     "login": "Sign in",
@@ -205,6 +208,186 @@
     },
     "session": {
       "sign_in_again": "Sign in again first."
+    },
+    "nameKa": {
+      "custom": "Write a name in Georgian or English.",
+      "too_small": "Use at least 2 characters.",
+      "too_big": "Use at most 120 characters.",
+      "invalid_format": "Do not use < or > in the name."
+    },
+    "nameEn": {
+      "too_small": "Use at least 2 characters.",
+      "too_big": "Use at most 120 characters.",
+      "invalid_format": "Do not use < or > in the name."
+    },
+    "addressKa": {
+      "invalid_format": "Do not use < or > in the address.",
+      "too_big": "Use at most 120 characters."
+    },
+    "addressEn": {
+      "invalid_format": "Do not use < or > in the address.",
+      "too_big": "Use at most 120 characters."
+    },
+    "lat": {
+      "invalid_type": "Enter a number, such as 42.2679.",
+      "too_small": "Latitude is from -90 to 90.",
+      "too_big": "Latitude is from -90 to 90.",
+      "too_far_from_city": "This point is too far from the chosen city.",
+      "branch_exists": "This business already has a branch at this spot."
+    },
+    "lng": {
+      "invalid_type": "Enter a number, such as 42.6946.",
+      "too_small": "Longitude is from -180 to 180.",
+      "too_big": "Longitude is from -180 to 180."
+    },
+    "price": {
+      "invalid_format": "Enter a price above 0, such as 14.50."
+    },
+    "limit": {
+      "daily": "You have reached today’s limit for adding. Try again tomorrow."
+    },
+    "name": {
+      "already_exists": "An entry with this name already exists."
+    },
+    "branchId": {
+      "required_with_price": "Choose the branch where you saw this price.",
+      "unknown_branch": "This branch does not belong to the place. Reload the page."
+    },
+    "city": {
+      "unknown_city": "This city is not in our list. Reload the page."
     }
+  },
+  "Footer": {
+    "dataLicence": "Data licence"
+  },
+  "ErrorPage": {
+    "title": "This page could not be loaded",
+    "text": "Something went wrong on our side. Try again in a moment.",
+    "retry": "Try again"
+  },
+  "Places": {
+    "category": {
+      "restaurant": "Restaurant",
+      "cafe": "Cafe",
+      "fast_food": "Fast food"
+    },
+    "allCategories": "All",
+    "closed": "Closed",
+    "closedNotice": "This place is closed."
+  },
+  "CityPage": {
+    "title": "Places to eat in {city}",
+    "description": "Restaurants, cafes and fast food in {city}, with their dishes and prices.",
+    "filter": "Kind of place",
+    "empty": "There are no places here yet.",
+    "shown": "{count, plural, one {# place shown} other {# places shown}}",
+    "more": "Load more",
+    "addPlace": "Add a place"
+  },
+  "PlacePage": {
+    "metaTitle": "{place}, {city}",
+    "description": "{place} in {city}: address, map, dishes and prices.",
+    "address": "Address",
+    "branches": "Branches",
+    "noAddress": "No address yet",
+    "map": "Map showing {place}",
+    "addBranch": "Add another location",
+    "dishes": "Dishes",
+    "noDishes": "No dishes yet.",
+    "noPrice": "No price yet",
+    "priceDate": "as of {date}",
+    "unavailable": "No longer available",
+    "addDish": "Add a dish",
+    "dishCategory": {
+      "food": "Food",
+      "drink": "Drink",
+      "dessert": "Dessert"
+    }
+  },
+  "DishPage": {
+    "metaTitle": "{dish} at {place}, {city}",
+    "description": "Price of {dish} at {place} in {city}.",
+    "latestPrice": "Latest price",
+    "unavailable": "This dish is no longer available."
+  },
+  "Search": {
+    "title": "Search",
+    "description": "Search for places and dishes.",
+    "query": "Place or dish",
+    "city": "City",
+    "allCities": "All cities",
+    "category": "Kind of place",
+    "submit": "Search",
+    "badQuery": "Type from 2 to 60 characters.",
+    "nothing": "Nothing was found.",
+    "places": "Places",
+    "dishes": "Dishes"
+  },
+  "Nearby": {
+    "title": "Places near me",
+    "description": "Find places to eat near where you are.",
+    "privacy": "Your location is used only for this search. We do not save it or write it to our logs.",
+    "button": "Use my location",
+    "looking": "Looking for places…",
+    "found": "{count, plural, =0 {No places were found nearby.} one {# place found} other {# places found}}",
+    "refused": "Location access was refused. To use this page, allow location for this site in your browser settings, or use the search.",
+    "unavailable": "Your location could not be found. Try again, or use the search."
+  },
+  "Map": {
+    "keys": "Arrow keys move the map, plus and minus zoom."
+  },
+  "Location": {
+    "title": "Location",
+    "help": "Click the map where the place is, or type the coordinates.",
+    "map": "Map for choosing the location",
+    "useMiddle": "Mark the middle of the map",
+    "useMine": "Use my location",
+    "privacy": "Your location only fills in these fields. We do not log it. It is saved only if you send it as the place’s location. The map pictures come from OpenStreetMap, which can see the area shown.",
+    "refused": "Location access was refused. Mark the map or type the coordinates.",
+    "unavailable": "Your location could not be found. Mark the map or type the coordinates.",
+    "lat": "Latitude",
+    "lng": "Longitude"
+  },
+  "Similar": {
+    "title": "Did you mean one of these?",
+    "help": "These names look like yours. Open one to check. If none is the same, add yours.",
+    "different": "It is none of these, add mine"
+  },
+  "AddPlace": {
+    "title": "Add a place",
+    "description": "Add a restaurant, cafe or fast-food place.",
+    "nameHelp": "Write the name in Georgian, English or both.",
+    "nameKa": "Name in Georgian",
+    "nameEn": "Name in English",
+    "category": "Kind of place",
+    "city": "City",
+    "addressKa": "Address in Georgian (optional)",
+    "addressEn": "Address in English (optional)",
+    "submit": "Add",
+    "noCities": "There are no cities yet."
+  },
+  "AddBranch": {
+    "title": "Add a location: {place}"
+  },
+  "AddDish": {
+    "title": "Add a dish: {place}",
+    "nameHelp": "Write the name in Georgian, English or both.",
+    "nameKa": "Name in Georgian",
+    "nameEn": "Name in English",
+    "category": "Kind of dish",
+    "branch": "Branch",
+    "branchHint": "Choose the branch where you saw the price.",
+    "noBranch": "Not chosen",
+    "price": "Price (optional)",
+    "priceIn": "Price in {currency} (optional)",
+    "submit": "Add"
+  },
+  "DataLicence": {
+    "title": "Data licence",
+    "description": "Where the list of places comes from and how you may use it.",
+    "source": "Our list of places and their locations is based on OpenStreetMap data, with additions by our users.",
+    "licence": "You may use and share this list under the Open Database License. Credit OpenStreetMap, and keep a changed database open under the same licence.",
+    "scope": "The licence covers the list of places and locations only, not dishes, prices, reviews or user accounts.",
+    "download": "Download the places list (JSON)"
   }
 }

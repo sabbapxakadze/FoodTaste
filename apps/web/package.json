@@ -14,12 +14,14 @@
     "@foodtaste/api-client": "workspace:*",
     "@foodtaste/contracts": "workspace:*",
     "@foodtaste/tokens": "workspace:*",
+    "leaflet": "^1.9.4",
     "next": "^16.5.3",
     "next-intl": "^4.17.5",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@types/leaflet": "^1.9.23",
     "@types/node": "^24.19.5",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",

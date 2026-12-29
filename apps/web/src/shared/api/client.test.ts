@@ -111,3 +111,33 @@ describe('api client sign-in', () => {
     );
   });
 });
+
+describe('api client places', () => {
+  const answer = (body: unknown) => {
+    const fetched = vi.fn(async (url: string) => json(url.includes('/auth/') ? 200 : 201, body));
+    vi.stubGlobal('fetch', fetched);
+    return fetched;
+  };
+
+  it('leaves unset filters out and escapes what was typed', async () => {
+    const fetched = answer({ data: [], nextCursor: null });
+    const client = createApiClient('http://api');
+    await client.getPlaces({ country: 'ge', city: 'kutaisi', category: undefined, cursor: 'a&b' });
+    expect(fetched.mock.calls[0]?.[0]).toBe('http://api/api/v1/places?country=ge&city=kutaisi&cursor=a%26b');
+  });
+
+  it('refuses an answer that does not match the contract', async () => {
+    answer({ data: [{ slug: 'x' }] });
+    await expect(createApiClient().getCities()).rejects.toThrow();
+  });
+
+  it('adds with the access token and returns the new address part', async () => {
+    const fetched = answer({ accessToken: 't', slug: 'cafe-one' });
+    const created = createApiClient().createDish('cafe-one', { nameEn: 'Tea', category: 'drink' });
+    await expect(created).resolves.toEqual({ slug: 'cafe-one' });
+    expect(fetched.mock.calls.map((call) => call[0])).toEqual([
+      '/api/v1/auth/refresh',
+      '/api/v1/places/cafe-one/dishes',
+    ]);
+  });
+});

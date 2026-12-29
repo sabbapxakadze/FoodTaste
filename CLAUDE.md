@@ -33,6 +33,6 @@ Inside `apps/*` and `packages/*`, the folder's own `CLAUDE.md` has its local rul
 
 ## Current state
 
-Phases 1 (foundations) and 2 (accounts) are built. Google sign-in stays off until keys are set and has only been tested against a stand-in. Phase 3 (places and dishes): tables and the Kutaisi import are done. Next: search, public pages, adding, nearby. Data licence: docs/adr/0007.
+Phases 1 (foundations), 2 (accounts) and 3 (places, search, maps) are built. Google sign-in stays off until keys are set. Next: phase 4 (logging and rating). Data licence: docs/adr/0007.
 
 Run: see `README.md`.

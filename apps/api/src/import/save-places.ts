@@ -1,4 +1,5 @@
 import { eq, inArray } from 'drizzle-orm';
+import { freeSlug } from '../common/slug.js';
 import type { Database } from '../infra/database.js';
 import { branches, places } from '../infra/schema.js';
 import type { ImportedPlace } from './osm-places.js';
@@ -20,10 +21,10 @@ export async function savePlaces(db: Database, cityId: string, imported: Importe
 
       let placeId = existing[0]?.placeId;
       if (!placeId) {
-        let free = slug;
-        for (let n = 2; (await tx.$count(places, eq(places.slug, free))) > 0; n += 1) {
-          free = `${slug}-${n}`;
-        }
+        const free = await freeSlug(
+          slug,
+          async (candidate) => (await tx.$count(places, eq(places.slug, candidate))) > 0,
+        );
         const [row] = await tx.insert(places).values({ ...place, slug: free }).returning({ id: places.id });
         placeId = row!.id;
         added.places += 1;

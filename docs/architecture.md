@@ -34,7 +34,7 @@ apps/api/src/
   infra/            database, storage, email, config
 ```
 
-Modules: `auth`, `users`, `geo`, `places` (places, branches, dishes), `logs`, `media`, `social`, `feed`, `lists`, `notifications`, `moderation`, `search`.
+Modules: `auth`, `users`, `geo`, `places` (places, branches, dishes), `logs`, `media`, `social`, `feed`, `lists`, `notifications`, `moderation`, `search`. Search currently lives in `places`, whose tables are all it reads. `/api/v1/data/places.json` is the public ODbL download.
 
 A module uses another only through the service it exports, never its repository or tables. Lint enforces this.
 

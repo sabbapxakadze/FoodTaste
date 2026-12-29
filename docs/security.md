@@ -62,6 +62,15 @@ Stored in `audit_events` with time, user id, IP, result and reason: registration
 - The web script policy (which scripts may run) is added with the account screens; the other headers are in place.
 - No cross-origin access.
 
+## Adding places and dishes
+
+- Sign-in needed. Daily limits per person: 10 places, 20 branches, 50 dishes. Each addition is recorded (`place_added`, `branch_added`, `dish_added`).
+- An identical name is refused; a similar one needs a confirmation. A branch within 25 m of another of the same business is refused, and one over 50 km from its city.
+- Names and addresses refuse control and invisible characters.
+- Hidden and merged entries are never served.
+- "Nearby" sends a position that is not stored or logged by the app. Check that the chosen host's access logs do not keep it.
+- Map tiles are the only other origin the pages may load from.
+
 ## Secrets and dependencies
 
 - Secrets only in `.env` or the host's settings, checked at startup.

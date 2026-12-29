@@ -16,6 +16,17 @@ export function Header() {
         FoodTaste
       </Link>
       <div className={styles.side}>
+        <nav className={styles.nav} aria-label={t('menu')}>
+          <Link className={styles.link} href="/search">
+            {t('search')}
+          </Link>
+          <Link className={styles.link} href="/nearby">
+            {t('nearby')}
+          </Link>
+          <Link className={styles.link} href="/places/new">
+            {t('addPlace')}
+          </Link>
+        </nav>
         <LanguageSwitcher />
         {status === 'signed-in' && (
           <Link className={styles.link} href="/account">

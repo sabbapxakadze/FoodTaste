@@ -1,0 +1,13 @@
+.map {
+  height: 16rem;
+  /* Keeps the map's own layers below the rest of the page. */
+  isolation: isolate;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.marker {
+  stroke: var(--color-accent);
+  fill: var(--color-accent);
+  fill-opacity: 0.6;
+}

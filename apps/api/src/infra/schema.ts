@@ -185,6 +185,11 @@ export const cities = pgTable(
 
 const status = () =>
   text('status', { enum: ['active', 'closed', 'merged', 'hidden'] }).notNull().default('active');
+/** Lowercase names plus the Georgian one in Latin letters. The database keeps it up to date. */
+const searchText = () =>
+  text('search_text')
+    .notNull()
+    .generatedAlwaysAs(sql`ft_search_text(name_ka, name_en)`);
 const addedBy = () => uuid('created_by').references(() => users.id, { onDelete: 'set null' });
 
 export const places = pgTable(
@@ -200,8 +205,10 @@ export const places = pgTable(
     createdBy: addedBy(),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
+    searchText: searchText(),
   },
   (t) => [
+    index('places_search_text').using('gin', t.searchText.op('gin_trgm_ops')),
     check('places_name', sql`${t.nameKa} is not null or ${t.nameEn} is not null`),
     check('places_category', sql`${t.category} in ('restaurant', 'cafe', 'fast_food')`),
     check('places_status', sql`${t.status} in ('active', 'closed', 'merged', 'hidden')`),
@@ -253,8 +260,10 @@ export const dishes = pgTable(
     createdBy: addedBy(),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
+    searchText: searchText(),
   },
   (t) => [
+    index('dishes_search_text').using('gin', t.searchText.op('gin_trgm_ops')),
     uniqueIndex('dishes_place_slug').on(t.placeId, t.slug),
     check('dishes_name', sql`${t.nameKa} is not null or ${t.nameEn} is not null`),
     check('dishes_category', sql`${t.category} in ('food', 'drink', 'dessert')`),

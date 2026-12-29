@@ -1,15 +1,27 @@
 import {
+  cityListSchema,
+  dishDetailSchema,
   errorResponseSchema,
   healthResponseSchema,
   meResponseSchema,
+  nearbyResponseSchema,
+  placeDetailSchema,
+  placeListSchema,
+  searchResponseSchema,
+  similarResponseSchema,
   type ChangePasswordRequest,
   type CompleteRegistrationRequest,
+  type CreateBranchRequest,
+  type CreateDishRequest,
+  type CreatePlaceRequest,
+  type CreatedResponse,
   type DeleteAccountRequest,
   type ForgotPasswordRequest,
   type GoogleCompleteRequest,
   type HealthResponse,
   type LoginRequest,
   type MeResponse,
+  type PlaceCategory,
   type ProvidersResponse,
   type RegisterRequest,
   type ResetPasswordRequest,
@@ -21,6 +33,18 @@ import { ApiError } from './error.js';
 export { ApiError, type ApiErrorCode } from './error.js';
 
 export type ApiClient = ReturnType<typeof createApiClient>;
+
+/** "?a=1&b=2" from the values that are set, or nothing. */
+function query(params: Record<string, string | number | undefined>) {
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== '') search.set(key, String(value));
+  }
+  const text = search.toString();
+  return text ? `?${text}` : '';
+}
+
+const part = encodeURIComponent;
 
 /**
  * `baseUrl` is empty on the web (same address) and the API's address on phones.
@@ -118,6 +142,22 @@ export function createApiClient(baseUrl = '') {
     endSession();
   }
 
+  /** A public read, checked against its schema. */
+  async function read<T>(schema: { parse: (value: unknown) => T }, path: string) {
+    const response = await send('GET', path);
+    return schema.parse(await response.json());
+  }
+
+  /** The contracts have a type but no schema for this answer, so it is checked by hand. */
+  async function add(path: string, body: unknown): Promise<CreatedResponse> {
+    const response = await authorized('POST', path, body);
+    const answer = (await response.json().catch(() => undefined)) as
+      | Partial<CreatedResponse>
+      | undefined;
+    if (typeof answer?.slug !== 'string') throw new ApiError('internal_error', response.status);
+    return { slug: answer.slug };
+  }
+
   const me = async (response: Response): Promise<MeResponse> =>
     meResponseSchema.parse(await response.json());
 
@@ -127,6 +167,44 @@ export function createApiClient(baseUrl = '') {
       const response = await fetch(`${baseUrl}/api/v1/health`, { cache: 'no-store' });
       return healthResponseSchema.parse(await response.json());
     },
+
+    getCities: () => read(cityListSchema, '/geo/cities'),
+
+    getPlaces: (input: {
+      country: string;
+      city: string;
+      category?: PlaceCategory;
+      cursor?: string;
+    }) => read(placeListSchema, `/places${query(input)}`),
+
+    /** The position is sent to find places; it is not kept here. */
+    getNearby: (input: { lat: number; lng: number }) =>
+      read(nearbyResponseSchema, `/places/nearby${query(input)}`),
+
+    getSimilarPlaces: (input: { name: string; country: string; city: string }) =>
+      read(similarResponseSchema, `/places/similar${query(input)}`),
+
+    getPlace: (slug: string) => read(placeDetailSchema, `/places/${part(slug)}`),
+
+    getDish: (slug: string, dishSlug: string) =>
+      read(dishDetailSchema, `/places/${part(slug)}/dishes/${part(dishSlug)}`),
+
+    getSimilarDishes: (slug: string, name: string) =>
+      read(similarResponseSchema, `/places/${part(slug)}/similar-dishes${query({ name })}`),
+
+    search: (input: { q: string; country?: string; city?: string; category?: PlaceCategory }) =>
+      read(searchResponseSchema, `/search${query(input)}`),
+
+    createPlace: (input: CreatePlaceRequest) => add('/places', input),
+
+    createBranch: (slug: string, input: CreateBranchRequest) =>
+      add(`/places/${part(slug)}/branches`, input),
+
+    createDish: (slug: string, input: CreateDishRequest) =>
+      add(`/places/${part(slug)}/dishes`, input),
+
+    /** A file to download, not to fetch. */
+    placesDataUrl: () => `${baseUrl}/api/v1/data/places.json`,
 
     /** Called when the sign-in turns out to be over, or is ended here. */
     onSessionEnd(listener: () => void) {

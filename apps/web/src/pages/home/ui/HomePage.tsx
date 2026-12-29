@@ -1,28 +1,39 @@
-'use client';
+import { getLocale, getTranslations } from 'next-intl/server';
+import { Link } from '../../../shared/i18n';
+import { getCities } from '../../../shared/api/server';
+import { publicMetadata } from '../../../shared/metadata';
+import { Name, Page, styles } from '../../../shared/ui';
+import { SearchForm } from '../../../widgets/search-form';
 
-import type { HealthResponse } from '@foodtaste/contracts';
-import { useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
-import { api } from '../../../shared/api';
-import styles from './HomePage.module.css';
+export async function generateMetadata() {
+  const t = await getTranslations('HomePage');
+  return publicMetadata({ path: '', description: t('description') });
+}
 
-export function HomePage() {
-  const t = useTranslations('HomePage');
-  const [health, setHealth] = useState<HealthResponse | 'unreachable'>();
-
-  useEffect(() => {
-    api.getHealth().then(setHealth, () => setHealth('unreachable'));
-  }, []);
+export async function HomePage() {
+  const t = await getTranslations('HomePage');
+  const locale = await getLocale();
+  const cities = await getCities();
 
   return (
-    <main className={styles.page}>
-      <h1 className={styles.title}>FoodTaste</h1>
-      <p className={styles.tagline}>{t('tagline')}</p>
-      <p className={styles.status} role="status">
-        {health === undefined && t('checking')}
-        {health === 'unreachable' && t('apiUnreachable')}
-        {typeof health === 'object' && t(health.database === 'up' ? 'databaseUp' : 'databaseDown')}
-      </p>
-    </main>
+    <Page title="FoodTaste">
+      <p className={styles.hint}>{t('tagline')}</p>
+      <SearchForm cities={cities} />
+      <section className={styles.section}>
+        <h2 className={styles.heading}>{t('cities')}</h2>
+        {cities.length === 0 && <p>{t('noCities')}</p>}
+        <ul className={styles.list}>
+          {cities.map((city) => (
+            <li key={`${city.countryCode}/${city.slug}`}>
+              <Link className={styles.link} href={`/${city.countryCode}/${city.slug}`}>
+                <Name of={city} />
+              </Link>
+              {', '}
+              {locale === 'ka' ? city.countryNameKa : city.countryNameEn}
+            </li>
+          ))}
+        </ul>
+      </section>
+    </Page>
   );
 }
