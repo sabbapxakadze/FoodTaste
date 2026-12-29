@@ -19,6 +19,7 @@ A social food diary: log and rate the exact dish or place. Georgia first, Georgi
 | What the product does, rating and moderation rules | `docs/spec.md` |
 | Structure, API conventions, auth, hosting | `docs/architecture.md` |
 | Tables | `docs/database.md` |
+| Anything about accounts, input, logging or secrets | `docs/security.md` |
 | What comes next | `docs/roadmap.md` |
 | Why something was chosen | the one matching file in `docs/adr/` |
 

@@ -1,0 +1,67 @@
+# Security rules
+
+Every account slice is checked against this list. A rule is done only when it is built and has a test. No "TODO later" comments for anything here: it is built in the slice that needs it, or listed under "Not in version 1".
+
+Sources, read 2026-12-29 (partly, for the longer pages): OWASP cheat sheets for [passwords](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html), [authentication](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html), [reset](https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html) and [logging](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html); [NIST SP 800-63B-4](https://pages.nist.gov/800-63-4/sp800-63b.html); [RFC 9700](https://www.rfc-editor.org/rfc/rfc9700.html). Times and limits without a source are our own choice.
+
+## Passwords
+
+- Argon2id, at least 19 MiB memory, 2 iterations, parallelism 1.
+- 12 to 128 characters. Above the [OWASP ASVS 5.0](https://github.com/OWASP/ASVS/blob/master/5.0/en/0x15-V6-Authentication.md) minimum of 8, below the 15 it strongly recommends and NIST requires without a second factor.
+- Spaces and any Unicode allowed, never cut short. At least one uppercase letter, one lowercase letter, one number and one symbol: `^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^\p{L}\p{N}\s]).{12,128}$` with the `u` flag. These rules are our own choice and go against NIST and OWASP. No forced periodic change. Paste and password managers work.
+- Refuse breached and common passwords (Pwned Passwords range API, which receives only 5 characters of a hash) and ones built from the app name, email or username. If that service is down, check a local common list and record it.
+
+## Not revealing who has an account
+
+- Sign-in: one message for wrong email, wrong password, unverified and suspended, with similar timing.
+- Registration and reset always answer "check your email". An existing owner gets an email saying so.
+- An account cannot sign in until its email is verified.
+
+## Limits (counted in the database)
+
+- Failed sign-ins per account: growing delay, never a permanent lock. Reset still works.
+- Per IP: sign-in, registration, reset, verification emails, refresh.
+- The API trusts a forwarded client address only from our own proxy.
+- Request bodies have a size limit.
+
+## Tokens and sessions
+
+- Access token: 15 minutes, signed with one fixed algorithm and a secret of at least 256 bits, checked for signature and expiry.
+- Refresh token: 256 random bits, stored hashed, rotated on every use. Reuse after the 10-second grace revokes the whole session family and is recorded.
+- Cookie: `HttpOnly`, `Secure`, `SameSite=Lax`, path limited to the auth routes. Routes that read it also check `Origin`.
+- Reset (30 minutes) and verification (24 hours) tokens: random, hashed, single use.
+- After a password reset or change: other sessions end, the owner is emailed, no automatic sign-in.
+- Changing password or email, or deleting the account, needs the current password or a fresh Google sign-in, and a live session in the database.
+
+## Google sign-in
+
+- Authorization code with PKCE, `state` and `nonce`. Verify the ID token's signature, issuer, audience and expiry. Require a verified email.
+- Only listed redirect addresses.
+- Google's email matching an unverified account: remove that password and its sessions, then link.
+
+## Recording events
+
+Stored in `audit_events` with time, user id, IP, result and reason: registration, verification, sign-in success and failure, sign-out, reset and change of password or email, refresh reuse, provider link, profile privacy change, account deletion, refused access, rate limit hits.
+
+- Never logged or stored in logs: passwords, any token, cookies, `Authorization` headers, secrets, connection strings, full email addresses.
+- User text is cleaned of line breaks before logging.
+- IP addresses are deleted after 90 days.
+
+## Web and API
+
+- Every input validated against its schema; unknown fields refused.
+- Only Drizzle queries or parameters, never text glued into SQL.
+- Every request checks who owns the thing. Closed by default: a route is private unless marked public.
+- Errors never show stack traces or database details.
+- Headers: Content-Security-Policy, HSTS, `nosniff`, `Referrer-Policy` (`no-referrer` on reset and verify pages).
+- No cross-origin access.
+
+## Secrets and dependencies
+
+- Secrets only in `.env` or the host's settings, checked at startup.
+- CI fails on known serious dependency vulnerabilities; GitHub secret scanning is on.
+
+## Not in version 1
+
+- Two-factor sign-in. Required for moderator accounts before launch.
+- An outside security review. Worth doing before launch: a checklist does not prove there are no holes.

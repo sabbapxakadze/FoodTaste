@@ -2,17 +2,18 @@
 
 PostgreSQL with Drizzle. Once the schema exists in code, the code is the truth and this file keeps only the ideas and rules.
 
-Every table: `id` (UUID v7), `created_at`; editable ones also `updated_at`. Names are `snake_case`.
+Every table (except counters): `id` (UUID v7), `created_at`; editable ones also `updated_at`. Names are `snake_case`.
 
 ## Accounts
 
 | Table | Main columns | Rules |
 |---|---|---|
-| `users` | email, username, display_name, password_hash?, bio, avatar_key, home_city_id?, locale, is_private, role, suspended_at? | email and username unique, case-insensitive |
+| `users` | email, email_verified_at?, username, display_name, password_hash?, bio, locale, is_private, role, age_confirmed_at, suspended_at? | email and username unique, stored lowercase. `avatar_key` and `home_city_id` arrive with photos and cities |
 | `auth_identities` | user_id, provider, provider_user_id | unique (provider, provider_user_id) |
 | `sessions` | user_id, family_id, token_hash, expires_at, rotated_at?, revoked_at? | only the hash is stored |
 | `auth_tokens` | user_id, purpose, token_hash, expires_at, used_at? | verify email, reset password |
-| `user_favourites` | user_id, dish_id, position | at most 4 |
+| `user_favourites` | user_id, dish_id, position | at most 4; added with dishes |
+| `rate_limits` | key, hits, window_started_at, blocked_until? | attempt counters; the key is its id |
 
 ## Places
 
@@ -45,7 +46,7 @@ Every table: `id` (UUID v7), `created_at`; editable ones also `updated_at`. Name
 | Table | Main columns | Rules |
 |---|---|---|
 | `reports` | reporter_id?, target_type, target_id, reason, note?, status, resolved_by? | one open report per person and target |
-| `audit_events` | actor_id?, action, target_type, target_id, details | written in the same transaction, never edited |
+| `audit_events` | actor_id?, action, success, reason?, target_type?, target_id?, ip?, details | written in the same transaction, never edited (IPs removed after 90 days) |
 
 ## Scores
 

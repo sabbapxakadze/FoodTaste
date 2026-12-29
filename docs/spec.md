@@ -61,6 +61,9 @@ Only the branch and the rating are required. A user can edit or delete their own
 
 ### Account
 - Sign in with email or Google (Apple added with iOS).
+- Minimum age 16, confirmed at registration.
+- The username is chosen at sign-up and cannot be changed.
+- An email account works after its address is verified.
 - Public profile by default. A private profile shows logs only to approved followers.
 - Choose language, delete the account.
 
@@ -158,6 +161,6 @@ Ordering or delivery, reservations, private messages, home recipes, paid feature
 | Question | Needed by |
 |---|---|
 | Final name | Phase 5 |
-| Minimum age for an account (ask the lawyer) | Phase 2 |
+| Is 16 the right minimum age? (lawyer to confirm) | Phase 8 |
 | Your responsibility for what users post (ask the lawyer) | Phase 8 |
 | Does the OpenStreetMap license require publishing our places data? | Phase 3 |

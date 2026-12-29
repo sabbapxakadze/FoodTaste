@@ -9,11 +9,13 @@ Needs Node 24, pnpm and PostgreSQL 16.
 ```powershell
 pnpm install
 powershell -ExecutionPolicy Bypass -File scripts\setup-db.ps1   # once: creates the database and .env
+pnpm db:migrate                                                 # create or update the tables
 pnpm dev                                                        # web :3000, API :3001
 ```
 
 | Command | What it does |
 |---|---|
-| `pnpm test` | API tests against the local database |
+| `pnpm test` | all tests; API tests use a separate `foodtaste_test` database |
+| `pnpm --filter @foodtaste/api db:generate` | write a migration after changing the schema |
 | `pnpm typecheck` | type check everything |
 | `pnpm build` | production build |

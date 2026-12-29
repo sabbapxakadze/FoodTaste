@@ -12,7 +12,8 @@
     "build": "pnpm -r build",
     "typecheck": "pnpm build:packages && pnpm -r typecheck",
     "test": "pnpm build:packages && pnpm -r test",
-    "lint": "pnpm build:packages && eslint ."
+    "lint": "pnpm build:packages && eslint .",
+    "db:migrate": "pnpm --filter @foodtaste/api db:migrate"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
