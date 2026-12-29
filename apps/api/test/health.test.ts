@@ -1,20 +1,20 @@
 import 'reflect-metadata';
-import type { INestApplication } from '@nestjs/common';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { afterEach, describe, expect, it } from 'vitest';
 import { AppModule } from '../src/app.module.js';
 import { CONFIG, loadConfig, type Config } from '../src/infra/config.js';
-import { setupApp } from '../src/setup.js';
+import { appOptions, setupApp } from '../src/setup.js';
 
-let app: INestApplication | undefined;
+let app: NestExpressApplication | undefined;
 
 async function start(config: Config) {
   const module = await Test.createTestingModule({ imports: [AppModule] })
     .overrideProvider(CONFIG)
     .useValue(config)
     .compile();
-  app = module.createNestApplication({ logger: false });
+  app = module.createNestApplication<NestExpressApplication>({ ...appOptions, logger: false });
   setupApp(app);
   await app.init();
   return request(app.getHttpServer());

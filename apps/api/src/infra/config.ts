@@ -5,6 +5,8 @@ import { z } from 'zod';
 const envSchema = z.object({
   DATABASE_URL: z.url(),
   PORT: z.coerce.number().int().default(3001),
+  // Only this computer by default. A host that needs outside connections sets 0.0.0.0.
+  HOST: z.string().default('127.0.0.1'),
 });
 
 export type Config = z.infer<typeof envSchema>;

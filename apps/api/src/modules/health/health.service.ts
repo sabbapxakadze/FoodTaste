@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import type { HealthResponse } from '@foodtaste/contracts';
+import { safeError } from '../../common/safe-error.js';
 import { HealthRepository } from './health.repository.js';
 
 @Injectable()
@@ -13,7 +14,7 @@ export class HealthService {
       await this.repository.ping();
       return { status: 'ok', database: 'up' };
     } catch (error) {
-      this.logger.error('Database check failed', error instanceof Error ? error.stack : error);
+      this.logger.error(`Database check failed: ${safeError(error)}`);
       return { status: 'degraded', database: 'down' };
     }
   }

@@ -1,13 +1,29 @@
 import type { NextConfig } from 'next';
 import createNextIntlPlugin from 'next-intl/plugin';
 
-const apiUrl = process.env.API_URL ?? 'http://localhost:3001';
+const apiUrl = process.env.API_URL ?? 'http://127.0.0.1:3001';
 
 // The browser only talks to the web app's address; /api is forwarded to the API.
 const config: NextConfig = {
   // This repo keeps its own CLAUDE.md files, so Next.js should not write AGENTS.md.
   agentRules: false,
   experimental: { agentUpgrade: false },
+  poweredByHeader: false,
+  // The full script policy (Content-Security-Policy) comes with the account screens.
+  async headers() {
+    return [
+      {
+        source: '/((?!api/).*)',
+        headers: [
+          { key: 'Content-Security-Policy', value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'" },
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' },
+          { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+        ],
+      },
+    ];
+  },
   async rewrites() {
     return [{ source: '/api/:path*', destination: `${apiUrl}/api/:path*` }];
   },

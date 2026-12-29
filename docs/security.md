@@ -54,6 +54,7 @@ Stored in `audit_events` with time, user id, IP, result and reason: registration
 - Every request checks who owns the thing. Closed by default: a route is private unless marked public.
 - Errors never show stack traces or database details.
 - Headers: Content-Security-Policy, HSTS, `nosniff`, `Referrer-Policy` (`no-referrer` on reset and verify pages).
+- The web script policy (which scripts may run) is added with the account screens; the other headers are in place.
 - No cross-origin access.
 
 ## Secrets and dependencies
