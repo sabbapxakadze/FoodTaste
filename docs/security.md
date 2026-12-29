@@ -19,7 +19,7 @@ Sources, read 2026-12-29 (partly, for the longer pages): OWASP cheat sheets for 
 
 ## Limits (counted in the database)
 
-- Failed sign-ins per account: growing delay, never a permanent lock. Reset still works.
+- Failed sign-ins per email: 5 free tries, then a wait that doubles, at most 15 minutes. Never a permanent lock. Reset still works.
 - Per IP: sign-in, registration, reset, verification emails, refresh.
 - A forwarded client address (`X-Forwarded-For`) is not trusted: the Next.js forwarding passes the client's own value on. Until hosting is chosen, everyone behind the web server shares one per-IP limit. Before launch, set up the real client address for the host and test that it cannot be faked.
 - Request bodies have a size limit.
@@ -27,6 +27,7 @@ Sources, read 2026-12-29 (partly, for the longer pages): OWASP cheat sheets for 
 ## Tokens and sessions
 
 - Access token: 15 minutes, signed with one fixed algorithm and a secret of at least 256 bits, checked for signature and expiry.
+- A sign-in ends after 90 days without use.
 - Refresh token: 256 random bits, stored hashed, rotated on every use. Reuse after the 10-second grace revokes the whole session family and is recorded.
 - Cookie: `HttpOnly`, `Secure`, `SameSite=Lax`, path limited to the auth routes. Routes that read it also check `Origin`.
 - Reset (30 minutes) and verification (24 hours) tokens: random, hashed, single use.
@@ -41,7 +42,7 @@ Sources, read 2026-12-29 (partly, for the longer pages): OWASP cheat sheets for 
 
 ## Recording events
 
-Stored in `audit_events` with time, user id, IP, result and reason: registration, verification, sign-in success and failure, sign-out, reset and change of password or email, refresh reuse, provider link, profile privacy change, account deletion, refused access, rate limit hits.
+Stored in `audit_events` with time, user id, IP, result and reason: registration, verification, sign-in success and failure, sign-out, reset and change of password or email, refresh reuse, provider link, profile privacy change, account deletion, refused access, rate limit hits. Missing, expired or forged access tokens appear only in the request log, so that strangers cannot fill the table.
 
 - In local development only, emails (with their links) are printed in the terminal. The API refuses to start that way in production or on a public address.
 - Never logged or stored in logs: passwords, any token, cookies, `Authorization` headers, secrets, connection strings, full email addresses.

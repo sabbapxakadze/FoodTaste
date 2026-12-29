@@ -72,7 +72,7 @@ The exact folder setup that keeps Next.js and FSD from clashing is confirmed in 
 - Access token: short-lived (15 minutes). Refresh token: random, stored hashed, rotated, reuse revokes the session, 10-second grace for a refresh that raced itself.
 - Web: refresh token in an `httpOnly` cookie; access token in memory.
 - Mobile: refresh token in the device's secure storage, sent in the request body.
-- People stay signed in (no idle sign-out).
+- A sign-in lasts as long as it is used at least once in 90 days.
 
 The browser calls `/api/*` on the web app's own address, and the web app forwards it. This keeps the cookie first-party even before there is a domain.
 

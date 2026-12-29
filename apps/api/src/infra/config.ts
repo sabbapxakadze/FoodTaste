@@ -4,6 +4,8 @@ import { z } from 'zod';
 
 const envSchema = z.object({
   DATABASE_URL: z.url(),
+  // Signs access tokens. At least 256 bits.
+  AUTH_SECRET: z.string().min(43),
   PORT: z.coerce.number().int().default(3001),
   // Only this computer by default. A host that needs outside connections sets 0.0.0.0.
   HOST: z.string().default('127.0.0.1'),

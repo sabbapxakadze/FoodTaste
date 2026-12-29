@@ -14,5 +14,6 @@ test/                API tests against a real PostgreSQL
 - ES modules: relative imports end in `.js`.
 - Use another module only through the service it exports.
 - Response shapes come from `@foodtaste/contracts`.
+- Every route needs sign-in unless marked `@Public()`. Ownership is checked in the service.
 - Throw `ApiError`; validate every input with `ZodPipe`. Log errors only through `safeError`.
 - Commands (from the root): `pnpm dev`, `pnpm test`, `pnpm typecheck`.

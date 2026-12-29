@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import { hash } from '@node-rs/argon2';
+import { hash, verify } from '@node-rs/argon2';
 
 export const RANGE_FETCH = Symbol('RANGE_FETCH');
 export type RangeFetch = typeof fetch;
@@ -21,10 +21,19 @@ export type PasswordProblem = 'too_common' | 'breached' | 'contains_personal_tex
 export class PasswordService {
   private readonly logger = new Logger(PasswordService.name);
 
+  private dummy?: Promise<string>;
+
   constructor(@Inject(RANGE_FETCH) private readonly fetchRange: RangeFetch) {}
 
   hash(password: string) {
     return hash(password.normalize('NFC'), HASHING);
+  }
+
+  /** Without a stored hash it still does the same work, so timing does not show who exists. */
+  async matches(stored: string | null | undefined, password: string) {
+    this.dummy ??= this.hash('no account has this password');
+    const matched = await verify(stored ?? (await this.dummy), password.normalize('NFC'));
+    return Boolean(stored) && matched;
   }
 
   async check(password: string, personal: string[]) {

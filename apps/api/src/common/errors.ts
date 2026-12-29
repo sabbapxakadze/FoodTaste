@@ -6,6 +6,7 @@ export const errorTypes: Record<ErrorCode, { status: number; message: string }> 
   validation_failed: { status: HttpStatus.BAD_REQUEST, message: 'Some fields are not valid.' },
   bad_request: { status: HttpStatus.BAD_REQUEST, message: 'The request could not be read.' },
   unauthorized: { status: HttpStatus.UNAUTHORIZED, message: 'Sign in first.' },
+  invalid_credentials: { status: HttpStatus.UNAUTHORIZED, message: 'Email or password is wrong.' },
   forbidden: { status: HttpStatus.FORBIDDEN, message: 'You are not allowed to do this.' },
   not_found: { status: HttpStatus.NOT_FOUND, message: 'Not found.' },
   conflict: { status: HttpStatus.CONFLICT, message: 'This conflicts with what already exists.' },

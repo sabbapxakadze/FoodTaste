@@ -28,6 +28,12 @@ $envFile = Join-Path (Split-Path $PSScriptRoot -Parent) '.env'
 $lines = @()
 if (Test-Path $envFile) { $lines = @(Get-Content $envFile | Where-Object { $_ -notmatch '^DATABASE_URL=' }) }
 $lines += "DATABASE_URL=postgres://foodtaste:$password@localhost:5432/foodtaste"
+if (-not ($lines -match '^AUTH_SECRET=.{43,}')) {
+    $lines = @($lines | Where-Object { $_ -notmatch '^AUTH_SECRET=' })
+    $bytes = New-Object byte[] 48
+    [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
+    $lines += 'AUTH_SECRET=' + [Convert]::ToBase64String($bytes)
+}
 [IO.File]::WriteAllLines($envFile, [string[]]$lines)
 
 Write-Host 'Done. The database is ready and .env is written.'

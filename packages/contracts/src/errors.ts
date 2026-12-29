@@ -5,6 +5,7 @@ export const errorCodeSchema = z.enum([
   'validation_failed',
   'bad_request',
   'unauthorized',
+  'invalid_credentials',
   'forbidden',
   'not_found',
   'conflict',

@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import type { MeResponse } from '@foodtaste/contracts';
 import type { Executor } from '../../infra/database.js';
 import { ApiError } from '../../common/errors.js';
 import { UsersRepository, type NewUser } from './users.repository.js';
@@ -15,6 +16,18 @@ export class UsersService {
 
   findByEmail(email: string) {
     return this.repository.findByEmail(email);
+  }
+
+  findById(id: string) {
+    return this.repository.findById(id);
+  }
+
+  /** The signed-in person's own data. */
+  async me(id: string): Promise<MeResponse> {
+    const user = await this.repository.findById(id);
+    if (!user || user.suspendedAt) throw new ApiError('unauthorized');
+    const { email, username, displayName, locale, isPrivate, role } = user;
+    return { id, email, username, displayName, locale, isPrivate, role };
   }
 
   async create(user: NewUser, executor: Executor) {

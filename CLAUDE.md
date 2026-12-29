@@ -33,6 +33,6 @@ Inside `apps/*` and `packages/*`, the folder's own `CLAUDE.md` has its local rul
 
 ## Current state
 
-Phase 1 (foundations). Done: health check from web to database, lint layer rules, CI workflow (not yet run on GitHub), starter tokens, Georgian/English. Phase 2 (accounts): tables, API groundwork and email registration (API only) are done. Next: sign in, then Google, password reset, profile, web screens.
+Phase 1 (foundations). Done: health check from web to database, lint layer rules, CI workflow (not yet run on GitHub), starter tokens, Georgian/English. Phase 2 (accounts): tables, API groundwork and email registration and sign-in (API only) are done. Next: Google, password reset, profile, web screens.
 
 Run: see `README.md`.

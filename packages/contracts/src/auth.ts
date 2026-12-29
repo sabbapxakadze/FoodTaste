@@ -38,3 +38,20 @@ export type RegisterRequest = z.infer<typeof registerRequestSchema>;
 export type CompleteRegistrationRequest = z.infer<typeof completeRegistrationRequestSchema>;
 export type RegisterResponse = { status: 'check_email' };
 export type CompleteRegistrationResponse = { status: 'created' };
+
+/** Web keeps the refresh token in a cookie; phones receive it in the answer. */
+export const clientSchema = z.enum(['web', 'mobile']);
+
+// No password rules here: they apply when a password is chosen.
+export const loginRequestSchema = z.strictObject({
+  email,
+  password: z.string().min(1).max(PASSWORD_MAX * 2),
+  client: clientSchema,
+});
+
+/** Phones send the token; browsers send nothing, the cookie carries it. */
+export const sessionRequestSchema = z.strictObject({ refreshToken: token.optional() }).default({});
+
+export type LoginRequest = z.infer<typeof loginRequestSchema>;
+export type SessionRequest = z.infer<typeof sessionRequestSchema>;
+export type TokenResponse = { accessToken: string; expiresIn: number; refreshToken?: string };

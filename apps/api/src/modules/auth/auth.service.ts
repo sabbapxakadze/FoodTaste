@@ -16,6 +16,7 @@ const LIMITS = {
   requestPerIp: { name: 'register-ip', max: 10, windowSeconds: HOUR },
   mailPerEmail: { name: 'register-email', max: 3, windowSeconds: HOUR },
   completePerIp: { name: 'register-complete-ip', max: 20, windowSeconds: HOUR },
+  loginPerIp: { name: 'login-ip', max: 30, windowSeconds: 15 * 60 },
 };
 const LINK_LIFETIME_MS = 24 * HOUR * 1000;
 
@@ -118,6 +119,33 @@ export class AuthService {
       if (error instanceof ApiError) await failed(error.details?.[0]?.code ?? error.code);
       throw error;
     }
+  }
+
+  /** Returns the person's id. Every reason for refusal looks the same from outside. */
+  async checkCredentials(email: string, password: string, ip: string): Promise<string> {
+    await this.limitByIp(LIMITS.loginPerIp, ip);
+    // Counted per email whether or not it has an account.
+    if (!(await this.limits.attempt('login-email', email))) {
+      await this.audit.record({ action: 'rate_limited', success: false, reason: 'login-email', ip });
+      throw new ApiError('too_many_requests');
+    }
+
+    const user = await this.users.findByEmail(email);
+    const matched = await this.passwords.matches(user?.passwordHash, password);
+    if (!user || !matched || !user.emailVerifiedAt || user.suspendedAt) {
+      await this.audit.record({
+        action: 'sign_in_failed',
+        success: false,
+        reason: !user ? 'unknown_email' : !matched ? 'wrong_password' : 'account_not_allowed',
+        actorId: user?.id,
+        ip,
+      });
+      throw new ApiError('invalid_credentials');
+    }
+
+    await this.limits.forget('login-email', email);
+    await this.audit.record({ action: 'signed_in', success: true, actorId: user.id, ip });
+    return user.id;
   }
 
   private async limitByIp(limit: (typeof LIMITS)[keyof typeof LIMITS], ip: string) {

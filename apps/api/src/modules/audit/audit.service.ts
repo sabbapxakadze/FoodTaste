@@ -8,7 +8,11 @@ export type AuditAction =
   | 'registration_completed'
   | 'registration_failed'
   | 'breach_check_unavailable'
-  | 'rate_limited';
+  | 'rate_limited'
+  | 'signed_in'
+  | 'sign_in_failed'
+  | 'signed_out'
+  | 'refresh_reuse_detected';
 
 export interface AuditEvent {
   action: AuditAction;
