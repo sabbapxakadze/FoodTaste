@@ -55,3 +55,36 @@ export const sessionRequestSchema = z.strictObject({ refreshToken: token.optiona
 export type LoginRequest = z.infer<typeof loginRequestSchema>;
 export type SessionRequest = z.infer<typeof sessionRequestSchema>;
 export type TokenResponse = { accessToken: string; expiresIn: number; refreshToken?: string };
+
+// Password reset and change
+
+export const forgotPasswordRequestSchema = z.strictObject({ email, locale: z.enum(['ka', 'en']) });
+export const resetPasswordRequestSchema = z.strictObject({ token, password: passwordSchema });
+export const changePasswordRequestSchema = z.strictObject({
+  currentPassword: z.string().min(1).max(PASSWORD_MAX * 2),
+  newPassword: passwordSchema,
+});
+
+/** `password` is left out by people who only use Google; they must have signed in just now. */
+export const deleteAccountRequestSchema = z.strictObject({
+  password: z.string().min(1).max(PASSWORD_MAX * 2).optional(),
+});
+
+export type ForgotPasswordRequest = z.infer<typeof forgotPasswordRequestSchema>;
+export type ForgotPasswordResponse = { status: 'check_email' };
+export type ResetPasswordRequest = z.infer<typeof resetPasswordRequestSchema>;
+export type ChangePasswordRequest = z.infer<typeof changePasswordRequestSchema>;
+export type DeleteAccountRequest = z.infer<typeof deleteAccountRequestSchema>;
+
+// Google (web)
+
+/** Which optional sign-in methods this server has keys for. */
+export type ProvidersResponse = { google: boolean };
+
+export const googleCompleteRequestSchema = z.strictObject({
+  token: z.string().min(20).max(2000),
+  username,
+  displayName: z.string().trim().min(1).max(60),
+  confirmsAge: z.literal(true),
+});
+export type GoogleCompleteRequest = z.infer<typeof googleCompleteRequestSchema>;

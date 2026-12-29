@@ -1,13 +1,10 @@
 'use client';
 
-import { createApiClient } from '@foodtaste/api-client';
 import type { HealthResponse } from '@foodtaste/contracts';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
-import { LanguageSwitcher } from '../../../features/switch-language';
+import { api } from '../../../shared/api';
 import styles from './HomePage.module.css';
-
-const api = createApiClient();
 
 export function HomePage() {
   const t = useTranslations('HomePage');
@@ -19,7 +16,6 @@ export function HomePage() {
 
   return (
     <main className={styles.page}>
-      <LanguageSwitcher />
       <h1 className={styles.title}>FoodTaste</h1>
       <p className={styles.tagline}>{t('tagline')}</p>
       <p className={styles.status} role="status">

@@ -1,6 +1,8 @@
 import { createHash } from 'node:crypto';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { hash, verify } from '@node-rs/argon2';
+import { ApiError } from '../../common/errors.js';
+import { AuditService } from '../audit/audit.service.js';
 
 export const RANGE_FETCH = Symbol('RANGE_FETCH');
 export type RangeFetch = typeof fetch;
@@ -23,7 +25,19 @@ export class PasswordService {
 
   private dummy?: Promise<string>;
 
-  constructor(@Inject(RANGE_FETCH) private readonly fetchRange: RangeFetch) {}
+  constructor(
+    @Inject(RANGE_FETCH) private readonly fetchRange: RangeFetch,
+    private readonly audit: AuditService,
+  ) {}
+
+  /** `check`, refusing a bad password under the name of the field it was typed in. */
+  async require(password: string, personal: string[], field: string, ip: string) {
+    const { problem, serviceAvailable } = await this.check(password, personal);
+    if (!serviceAvailable) {
+      await this.audit.record({ action: 'breach_check_unavailable', success: false, ip });
+    }
+    if (problem) throw new ApiError('validation_failed', [{ field, code: problem }]);
+  }
 
   hash(password: string) {
     return hash(password.normalize('NFC'), HASHING);

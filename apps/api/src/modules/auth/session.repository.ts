@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, eq, isNull, lt, sql } from 'drizzle-orm';
+import { and, eq, gt, isNull, lt, ne, sql } from 'drizzle-orm';
 import { DATABASE, type Database, type Executor } from '../../infra/database.js';
 import { sessions } from '../../infra/schema.js';
 
@@ -40,6 +40,36 @@ export class SessionRepository {
       .update(sessions)
       .set({ revokedAt: sql`now()` })
       .where(and(eq(sessions.familyId, familyId), isNull(sessions.revokedAt)));
+  }
+
+  async findLive(userId: string, familyId: string, executor: Executor = this.db) {
+    const [session] = await executor
+      .select({ id: sessions.id })
+      .from(sessions)
+      .where(
+        and(
+          eq(sessions.userId, userId),
+          eq(sessions.familyId, familyId),
+          isNull(sessions.revokedAt),
+          gt(sessions.expiresAt, sql`now()`),
+        ),
+      )
+      .limit(1);
+    return session;
+  }
+
+  /** Every sign-in of a person, or every one but the family to keep. */
+  async revokeUser(userId: string, executor: Executor, keepFamilyId?: string) {
+    await executor
+      .update(sessions)
+      .set({ revokedAt: sql`now()` })
+      .where(
+        and(
+          eq(sessions.userId, userId),
+          isNull(sessions.revokedAt),
+          keepFamilyId ? ne(sessions.familyId, keepFamilyId) : undefined,
+        ),
+      );
   }
 
   async removeExpired() {

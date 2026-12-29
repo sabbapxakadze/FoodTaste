@@ -15,6 +15,13 @@
       "when": 1798550899971,
       "tag": "0001_registration_tokens",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798551978185,
+      "tag": "0002_google_signup",
+      "breakpoints": true
     }
   ]
 }

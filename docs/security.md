@@ -20,7 +20,9 @@ Sources, read 2026-12-29 (partly, for the longer pages): OWASP cheat sheets for 
 ## Limits (counted in the database)
 
 - Failed sign-ins per email: 5 free tries, then a wait that doubles, at most 15 minutes. Never a permanent lock. Reset still works.
-- Per IP: sign-in, registration, reset, verification emails, refresh.
+- Per IP: sign-in (30 per 15 minutes), registration (10 per hour), its completion (20), forgotten password (10), reset (20), password change and account deletion (30 per 15 minutes), Google start and return (30 per 15 minutes) and completion (20 per hour).
+- At most 3 registration or reset emails per address per hour.
+- Refresh has no limit yet: its tokens are 256 random bits.
 - A forwarded client address (`X-Forwarded-For`) is not trusted: the Next.js forwarding passes the client's own value on. Until hosting is chosen, everyone behind the web server shares one per-IP limit. Before launch, set up the real client address for the host and test that it cannot be faked.
 - Request bodies have a size limit.
 
@@ -32,13 +34,14 @@ Sources, read 2026-12-29 (partly, for the longer pages): OWASP cheat sheets for 
 - Cookie: `HttpOnly`, `Secure`, `SameSite=Lax`, path limited to the auth routes. Routes that read it also check `Origin`.
 - Reset (30 minutes) and verification (24 hours) tokens: random, hashed, single use.
 - After a password reset or change: other sessions end, the owner is emailed, no automatic sign-in.
-- Changing password or email, or deleting the account, needs the current password or a fresh Google sign-in, and a live session in the database.
+- Changing the password needs the current one. Deleting the account needs the password or, for accounts without one, a sign-in less than 10 minutes old. Both need a live session in the database. Changing the email is not offered yet.
 
 ## Google sign-in
 
 - Authorization code with PKCE, `state` and `nonce`. Verify the ID token's signature, issuer, audience and expiry. Require a verified email.
 - Only listed redirect addresses.
-- Google's email matching an account: link it. Every account's email is already proven.
+- A first Google sign-in (new account or linking to one with the same email) is accepted only for Gmail and Workspace addresses, where Google runs the mailbox ([Google's guide](https://developers.google.com/identity/gsi/web/guides/verify-google-id-token)). Others use email and password.
+- The Google sign-up token lives 15 minutes, works once, and only in the browser that started it.
 
 ## Recording events
 

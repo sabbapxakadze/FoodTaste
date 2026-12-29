@@ -31,17 +31,40 @@ export class SessionService {
     private readonly audit: AuditService,
   ) {}
 
-  /** A new sign-in. */
-  async start(userId: string): Promise<Tokens> {
+  /**
+   * A new sign-in. After a password check, pass the hash that was checked: if the password has
+   * changed since, no session is made.
+   */
+  async start(userId: string, checkedPasswordHash?: string): Promise<Tokens> {
     await this.repository.removeExpired();
-    return this.issue(userId, uuidv7());
+    return this.repository.transaction(async (tx) => {
+      const user = await this.users.lock(userId, 'share', tx);
+      const changed = checkedPasswordHash !== undefined && user?.passwordHash !== checkedPasswordHash;
+      if (!user || user.suspendedAt || changed) throw new ApiError('invalid_credentials');
+      return this.issue(userId, uuidv7(), tx);
+    });
+  }
+
+  /** Whether the sign-in behind an access token has not been ended since. */
+  async isLive(userId: string, familyId: string, executor?: Executor) {
+    return Boolean(await this.repository.findLive(userId, familyId, executor));
+  }
+
+  endAll(userId: string, executor: Executor, keepFamilyId?: string) {
+    return this.repository.revokeUser(userId, executor, keepFamilyId);
   }
 
   /** Swaps a refresh token for a new pair. */
   async refresh(refreshToken: string, ip: string): Promise<Tokens> {
+    const tokenHash = hashToken(refreshToken);
+    const known = await this.repository.findByHash(tokenHash);
+    if (!known) throw new ApiError('unauthorized');
     // Returns nothing instead of throwing inside, so that a revocation is still saved.
     const tokens = await this.repository.transaction(async (tx) => {
-      const session = await this.repository.findForUpdate(hashToken(refreshToken), tx);
+      // The person first, then the session: the order a password change uses, so that it cannot
+      // miss a token that is being issued right now.
+      const user = await this.users.lock(known.userId, 'share', tx);
+      const session = await this.repository.findForUpdate(tokenHash, tx);
       if (!session || session.revokedAt || session.expiresAt.getTime() <= Date.now()) return;
 
       if (session.rotatedAt && Date.now() - session.rotatedAt.getTime() > REUSE_GRACE_MS) {
@@ -53,7 +76,6 @@ export class SessionService {
         return;
       }
 
-      const user = await this.users.findById(session.userId);
       if (!user || user.suspendedAt) return;
       if (!session.rotatedAt) await this.repository.markRotated(session.id, tx);
       return this.issue(session.userId, session.familyId, tx);
@@ -65,7 +87,11 @@ export class SessionService {
   async end(refreshToken: string, ip: string) {
     const session = await this.repository.findByHash(hashToken(refreshToken));
     if (!session || session.revokedAt) return;
-    await this.repository.revokeFamily(session.familyId);
+    await this.repository.transaction(async (tx) => {
+      // Refresh holds a shared lock on the person while it issues; this waits for it.
+      await this.users.lock(session.userId, 'update', tx);
+      await this.repository.revokeFamily(session.familyId, tx);
+    });
     await this.audit.record({ action: 'signed_out', success: true, actorId: session.userId, ip });
   }
 

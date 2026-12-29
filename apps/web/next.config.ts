@@ -9,7 +9,7 @@ const config: NextConfig = {
   agentRules: false,
   experimental: { agentUpgrade: false },
   poweredByHeader: false,
-  // The full script policy (Content-Security-Policy) comes with the account screens.
+  // Pages get a fuller Content-Security-Policy from proxy.ts, which replaces this one.
   async headers() {
     return [
       {

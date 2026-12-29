@@ -12,6 +12,9 @@ const envSchema = z.object({
   NODE_ENV: z.string().default('development'),
   // The web app's address, used in email links.
   WEB_URL: z.url().default('http://localhost:3000'),
+  // Sign-in with Google is offered only when both are set.
+  GOOGLE_CLIENT_ID: z.string().optional(),
+  GOOGLE_CLIENT_SECRET: z.string().optional(),
 });
 
 export type Config = z.infer<typeof envSchema>;

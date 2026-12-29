@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from 'node:crypto';
+import { randomBytes } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import type { CompleteRegistrationRequest, RegisterRequest } from '@foodtaste/contracts';
 import { ApiError } from '../../common/errors.js';
@@ -9,6 +9,8 @@ import { RateLimitService } from '../rate-limit/rate-limit.service.js';
 import { UsersService } from '../users/users.service.js';
 import { alreadyRegisteredMail, registrationMail } from './auth.emails.js';
 import { AuthRepository } from './auth.repository.js';
+import { IpLimitService } from './ip-limit.service.js';
+import { hashToken, invalidLink } from './link-token.js';
 import { PasswordService } from './password.service.js';
 
 const HOUR = 60 * 60;
@@ -20,9 +22,6 @@ const LIMITS = {
 };
 const LINK_LIFETIME_MS = 24 * HOUR * 1000;
 
-const hashToken = (token: string) => createHash('sha256').update(token).digest('base64url');
-const invalidLink = () =>
-  new ApiError('validation_failed', [{ field: 'token', code: 'invalid_or_expired' }]);
 
 @Injectable()
 export class AuthService {
@@ -33,13 +32,14 @@ export class AuthService {
     private readonly users: UsersService,
     private readonly audit: AuditService,
     private readonly limits: RateLimitService,
+    private readonly ipLimits: IpLimitService,
     private readonly mailer: Mailer,
   ) {}
 
   /** Behaves the same towards the caller whether or not the address has an account. */
   async requestRegistration({ email, locale }: RegisterRequest, ip: string) {
     await this.audit.removeOldIps();
-    await this.limitByIp(LIMITS.requestPerIp, ip);
+    await this.ipLimits.require(LIMITS.requestPerIp, ip);
     const event = { action: 'registration_requested' as const, ip };
 
     if (!(await this.limits.allow(LIMITS.mailPerEmail, email))) {
@@ -56,7 +56,8 @@ export class AuthService {
     }
 
     const token = randomBytes(32).toString('base64url');
-    await this.repository.replaceRegistrationToken({
+    await this.repository.replaceToken({
+      purpose: 'verify_email',
       email,
       locale,
       tokenHash: hashToken(token),
@@ -69,12 +70,12 @@ export class AuthService {
   }
 
   async completeRegistration(input: CompleteRegistrationRequest, ip: string) {
-    await this.limitByIp(LIMITS.completePerIp, ip);
+    await this.ipLimits.require(LIMITS.completePerIp, ip);
     const failed = (reason: string) =>
       this.audit.record({ action: 'registration_failed', success: false, reason, ip });
 
     const tokenHash = hashToken(input.token);
-    const pending = await this.repository.findRegistrationToken(tokenHash);
+    const pending = await this.repository.findToken(tokenHash, 'verify_email');
     if (!pending?.email) {
       await failed('invalid_link');
       throw invalidLink();
@@ -96,7 +97,7 @@ export class AuthService {
     try {
       // One transaction: if the username is taken, the link stays usable.
       await this.repository.transaction(async (tx) => {
-        const token = await this.repository.useRegistrationToken(tokenHash, tx);
+        const token = await this.repository.useToken(tokenHash, 'verify_email', tx);
         if (!token?.email) throw invalidLink();
         const user = await this.users.create(
           {
@@ -116,14 +117,17 @@ export class AuthService {
         );
       });
     } catch (error) {
-      if (error instanceof ApiError) await failed(error.details?.[0]?.code ?? error.code);
-      throw error;
+      if (!(error instanceof ApiError)) throw error;
+      // Someone signed up with Google for this address in the meantime: the link is void.
+      const answer = error.details?.[0]?.field === 'email' ? invalidLink() : error;
+      await failed(answer.details?.[0]?.code ?? answer.code);
+      throw answer;
     }
   }
 
-  /** Returns the person's id. Every reason for refusal looks the same from outside. */
-  async checkCredentials(email: string, password: string, ip: string): Promise<string> {
-    await this.limitByIp(LIMITS.loginPerIp, ip);
+  /** Every reason for refusal looks the same from outside. */
+  async checkCredentials(email: string, password: string, ip: string) {
+    await this.ipLimits.require(LIMITS.loginPerIp, ip);
     // Counted per email whether or not it has an account.
     if (!(await this.limits.attempt('login-email', email))) {
       await this.audit.record({ action: 'rate_limited', success: false, reason: 'login-email', ip });
@@ -145,12 +149,6 @@ export class AuthService {
 
     await this.limits.forget('login-email', email);
     await this.audit.record({ action: 'signed_in', success: true, actorId: user.id, ip });
-    return user.id;
-  }
-
-  private async limitByIp(limit: (typeof LIMITS)[keyof typeof LIMITS], ip: string) {
-    if (await this.limits.allow(limit, ip)) return;
-    await this.audit.record({ action: 'rate_limited', success: false, reason: limit.name, ip });
-    throw new ApiError('too_many_requests');
+    return { userId: user.id, passwordHash: user.passwordHash! };
   }
 }

@@ -8,5 +8,203 @@
   },
   "LanguageSwitcher": {
     "label": "Language"
+  },
+  "Header": {
+    "account": "Account",
+    "signIn": "Sign in"
+  },
+  "Titles": {
+    "login": "Sign in",
+    "register": "Sign up",
+    "completeRegistration": "Finish signing up",
+    "completeGoogle": "Finish signing up",
+    "forgotPassword": "Forgot password",
+    "resetPassword": "New password",
+    "account": "Account",
+    "notFound": "Page not found"
+  },
+  "NotFound": {
+    "title": "Page not found",
+    "home": "Go to the home page"
+  },
+  "Login": {
+    "title": "Sign in",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Sign in",
+    "google": "Continue with Google",
+    "forgot": "Forgot your password?",
+    "register": "Create an account",
+    "registered": "Your account is ready. Sign in.",
+    "passwordReset": "Your password was changed. Sign in with the new one.",
+    "accountDeleted": "Your account was deleted.",
+    "googleFailed": "Signing in with Google did not work. Try again.",
+    "googleEmail": "Google sign-in works with Gmail and Google Workspace addresses. For this address, use email and password."
+  },
+  "Register": {
+    "title": "Create an account",
+    "submit": "Send me a link",
+    "sent": "We sent an email to the address below. Open the link in it to continue.",
+    "haveAccount": "Already have an account? Sign in"
+  },
+  "CheckEmail": {
+    "title": "Check your email",
+    "email": "Email",
+    "spam": "If nothing arrives in a few minutes, look in the spam folder."
+  },
+  "ForgotPassword": {
+    "title": "Forgot your password?",
+    "submit": "Send me a link",
+    "sent": "If this address has an account, we sent it a link for choosing a new password.",
+    "back": "Back to sign in"
+  },
+  "NewProfile": {
+    "username": "Username",
+    "usernameHint": "3 to 30 characters: a-z, 0-9 and _. It cannot be changed later.",
+    "displayName": "Name",
+    "age": "I am at least 16 years old"
+  },
+  "CompleteRegistration": {
+    "title": "Finish signing up",
+    "password": "Password",
+    "submit": "Create account",
+    "noToken": "This page works only from the link in your email. Open the link again.",
+    "startAgain": "Ask for a new link"
+  },
+  "CompleteGoogle": {
+    "title": "Finish signing up",
+    "submit": "Create account",
+    "noToken": "This step has to start from the Google button.",
+    "startAgain": "Go to sign in"
+  },
+  "ResetPassword": {
+    "title": "Choose a new password",
+    "password": "New password",
+    "submit": "Save password",
+    "noToken": "This page works only from the link in your email. Open the link again.",
+    "startAgain": "Ask for a new link"
+  },
+  "Password": {
+    "show": "Show",
+    "hide": "Hide",
+    "showLabel": "Show password",
+    "met": "done",
+    "missing": "missing",
+    "rules": {
+      "length": "{min} to {max} characters",
+      "lowercase": "A small Latin letter (a-z)",
+      "uppercase": "A capital Latin letter (A-Z)",
+      "number": "A number (0-9)",
+      "symbol": "A symbol, such as ! or ?"
+    }
+  },
+  "Account": {
+    "title": "Account",
+    "loading": "Loading…",
+    "loadFailed": "Your account could not be loaded.",
+    "retry": "Try again",
+    "signOut": "Sign out"
+  },
+  "Profile": {
+    "title": "Profile",
+    "displayName": "Name",
+    "bio": "About you",
+    "language": "Language",
+    "visibility": "Who can see your profile",
+    "public": "Public: everyone",
+    "private": "Private: only people you approve",
+    "save": "Save",
+    "saved": "Saved."
+  },
+  "ChangePassword": {
+    "title": "Change password",
+    "current": "Current password",
+    "new": "New password",
+    "submit": "Change password",
+    "done": "Your password was changed. Other devices were signed out.",
+    "googleOnly": "You sign in with Google and have no password. To add one, ask for a link on the “forgot password” page.",
+    "setPassword": "Set a password"
+  },
+  "DeleteAccount": {
+    "title": "Delete account",
+    "open": "Delete my account…",
+    "warning": "Your account and everything in it will be deleted. This cannot be undone.",
+    "password": "Enter your password to confirm",
+    "confirm": "Delete forever",
+    "cancel": "Cancel",
+    "signInAgain": "For safety, sign in with Google again and then delete the account.",
+    "google": "Sign in with Google again"
+  },
+  "Errors": {
+    "validation_failed": "Some fields are not valid.",
+    "bad_request": "The request could not be read. Reload the page and try again.",
+    "unauthorized": "Sign in first.",
+    "invalid_credentials": "Email or password is wrong.",
+    "forbidden": "You are not allowed to do this.",
+    "not_found": "Not found.",
+    "conflict": "This conflicts with what already exists.",
+    "payload_too_large": "What you sent is too large.",
+    "too_many_requests": "Too many attempts. Wait a while and try again.",
+    "internal_error": "Something went wrong. Try again.",
+    "network_error": "No connection to the server. Check your internet and try again."
+  },
+  "FieldErrors": {
+    "common": {
+      "invalid": "This value is not accepted.",
+      "custom": "This value is not accepted.",
+      "too_small": "Fill in this field.",
+      "too_big": "This is too long.",
+      "invalid_type": "Fill in this field.",
+      "invalid_format": "The format is not right.",
+      "invalid_value": "Choose one of the offered values.",
+      "unrecognized_keys": "The form is out of date. Reload the page.",
+      "required": "Fill in this field."
+    },
+    "email": {
+      "invalid_format": "Enter an email address, such as name@example.com.",
+      "too_big": "This email address is too long.",
+      "taken": "This email already has an account. Sign in instead."
+    },
+    "password": {
+      "custom": "The password does not meet all the requirements.",
+      "too_small": "Enter your password.",
+      "breached": "This password appears in known data leaks. Choose another.",
+      "too_common": "This password is too common. Choose another.",
+      "contains_personal_text": "Do not use the app name, your email or your username in the password.",
+      "wrong": "The password is wrong.",
+      "required": "Enter your password."
+    },
+    "currentPassword": {
+      "too_small": "Enter your current password.",
+      "wrong": "The current password is wrong."
+    },
+    "newPassword": {
+      "custom": "The password does not meet all the requirements.",
+      "breached": "This password appears in known data leaks. Choose another.",
+      "too_common": "This password is too common. Choose another.",
+      "contains_personal_text": "Do not use the app name, your email or your username in the password."
+    },
+    "username": {
+      "invalid_format": "Use 3 to 30 characters: a-z, 0-9 and _.",
+      "taken": "This username is taken."
+    },
+    "displayName": {
+      "too_small": "Enter your name.",
+      "too_big": "Use at most 60 characters."
+    },
+    "bio": {
+      "too_big": "Use at most 500 characters."
+    },
+    "confirmsAge": {
+      "invalid_value": "You have to be at least 16 to use FoodTaste."
+    },
+    "token": {
+      "invalid_or_expired": "This link has expired or was already used.",
+      "too_small": "This link is not complete. Open it again from the email.",
+      "too_big": "This link is not right. Open it again from the email."
+    },
+    "session": {
+      "sign_in_again": "Sign in again first."
+    }
   }
 }

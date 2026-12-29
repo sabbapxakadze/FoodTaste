@@ -12,7 +12,16 @@ export type AuditAction =
   | 'signed_in'
   | 'sign_in_failed'
   | 'signed_out'
-  | 'refresh_reuse_detected';
+  | 'refresh_reuse_detected'
+  | 'password_reset_requested'
+  | 'password_reset'
+  | 'password_reset_failed'
+  | 'password_changed'
+  | 'password_change_failed'
+  | 'account_deleted'
+  | 'account_delete_failed'
+  | 'provider_linked'
+  | 'privacy_changed';
 
 export interface AuditEvent {
   action: AuditAction;

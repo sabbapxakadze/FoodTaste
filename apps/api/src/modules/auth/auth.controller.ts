@@ -1,6 +1,11 @@
 import { Body, Controller, HttpCode, HttpStatus, Inject, Ip, Post, Req, Res } from '@nestjs/common';
 import {
   completeRegistrationRequestSchema,
+  forgotPasswordRequestSchema,
+  resetPasswordRequestSchema,
+  type ForgotPasswordRequest,
+  type ForgotPasswordResponse,
+  type ResetPasswordRequest,
   loginRequestSchema,
   sessionRequestSchema,
   registerRequestSchema,
@@ -18,6 +23,8 @@ import { ApiError } from '../../common/errors.js';
 import { CONFIG, type Config } from '../../infra/config.js';
 import { ZodPipe } from '../../common/zod.pipe.js';
 import { AuthService } from './auth.service.js';
+import { requireOwnOrigin } from './own-origin.js';
+import { PasswordResetService } from './password-reset.service.js';
 import { clearRefreshCookie, readRefreshCookie, setRefreshCookie } from './refresh-cookie.js';
 import { SESSION_MS, SessionService, type Tokens } from './session.service.js';
 
@@ -27,6 +34,7 @@ export class AuthController {
   constructor(
     private readonly auth: AuthService,
     private readonly sessions: SessionService,
+    private readonly reset: PasswordResetService,
     @Inject(CONFIG) private readonly config: Config,
   ) {}
 
@@ -49,6 +57,25 @@ export class AuthController {
     return { status: 'created' };
   }
 
+  @Post('password/forgot')
+  @HttpCode(HttpStatus.ACCEPTED)
+  async forgotPassword(
+    @Body(new ZodPipe(forgotPasswordRequestSchema)) body: ForgotPasswordRequest,
+    @Ip() ip: string,
+  ): Promise<ForgotPasswordResponse> {
+    await this.reset.request(body, ip);
+    return { status: 'check_email' };
+  }
+
+  @Post('password/reset')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async resetPassword(
+    @Body(new ZodPipe(resetPasswordRequestSchema)) body: ResetPasswordRequest,
+    @Ip() ip: string,
+  ) {
+    await this.reset.reset(body, ip);
+  }
+
   @Post('login')
   @HttpCode(HttpStatus.OK)
   async login(
@@ -57,9 +84,10 @@ export class AuthController {
     @Req() request: Request,
     @Res({ passthrough: true }) response: Response,
   ): Promise<TokenResponse> {
-    if (body.client === 'web') this.requireOwnOrigin(request);
-    const userId = await this.auth.checkCredentials(body.email, body.password, ip);
-    return this.answer(await this.sessions.start(userId), body.client === 'web', response);
+    if (body.client === 'web') requireOwnOrigin(request, this.config);
+    const { userId, passwordHash } = await this.auth.checkCredentials(body.email, body.password, ip);
+    const tokens = await this.sessions.start(userId, passwordHash);
+    return this.answer(tokens, body.client === 'web', response);
   }
 
   @Post('refresh')
@@ -71,7 +99,7 @@ export class AuthController {
     @Res({ passthrough: true }) response: Response,
   ): Promise<TokenResponse> {
     const fromCookie = body.refreshToken === undefined;
-    if (fromCookie) this.requireOwnOrigin(request);
+    if (fromCookie) requireOwnOrigin(request, this.config);
     const token = body.refreshToken ?? readRefreshCookie(request);
     if (!token) throw new ApiError('unauthorized');
     return this.answer(await this.sessions.refresh(token, ip), fromCookie, response);
@@ -86,18 +114,11 @@ export class AuthController {
     @Res({ passthrough: true }) response: Response,
   ) {
     if (body.refreshToken === undefined) {
-      this.requireOwnOrigin(request);
+      requireOwnOrigin(request, this.config);
       clearRefreshCookie(response);
     }
     const token = body.refreshToken ?? readRefreshCookie(request);
     if (token) await this.sessions.end(token, ip);
-  }
-
-  /** Cookie requests must come from our own pages, not from another site in the same browser. */
-  private requireOwnOrigin(request: Request) {
-    if (request.headers.origin !== new URL(this.config.WEB_URL).origin) {
-      throw new ApiError('forbidden');
-    }
   }
 
   /** A token that lives in a cookie is never also put where page scripts could read it. */
