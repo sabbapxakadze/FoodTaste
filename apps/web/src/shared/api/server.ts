@@ -3,7 +3,7 @@
 import { createApiClient, ApiError } from '@foodtaste/api-client';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
-import { isSlug } from '../lib/slug';
+import { isSlug, isUsername } from '../lib/slug';
 
 export const serverApi = createApiClient(process.env.API_URL ?? 'http://127.0.0.1:3001');
 
@@ -16,6 +16,21 @@ export async function orNotFound<T>(answer: Promise<T>): Promise<T> {
     throw error;
   }
 }
+
+/** Undefined for a log the public may not see, or that does not exist. */
+export const getPublicLog = cache(async (id: string) => {
+  try {
+    return await serverApi.getLog(id);
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) return undefined;
+    throw error;
+  }
+});
+
+export const getProfile = cache(async (username: string) => {
+  if (!isUsername(username)) notFound();
+  return orNotFound(serverApi.getProfile(username));
+});
 
 // `cache` asks once per request, although the page and its title both need the answer.
 export const getCities = cache(async () => (await serverApi.getCities()).data);

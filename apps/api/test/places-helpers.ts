@@ -44,11 +44,21 @@ export async function startApi() {
           ...overrides,
         })
         .returning();
-      const token = await signAccessToken(config.AUTH_SECRET, user!.id, uuidv7());
+      const sessionId = uuidv7();
+      const token = await signAccessToken(config.AUTH_SECRET, user!.id, sessionId);
+      const signed = (method: 'get' | 'post' | 'patch' | 'delete', path: string) =>
+        api[method](`/api/v1/${path}`).set('Authorization', `Bearer ${token}`);
       return {
         id: user!.id,
-        post: (path: string, body: object) =>
-          api.post(`/api/v1/${path}`).set('Authorization', `Bearer ${token}`).send(body),
+        sessionId,
+        username: user!.username,
+        get: (path: string) => signed('get', path),
+        post: (path: string, body: object = {}) => signed('post', path).send(body),
+        patch: (path: string, body: object) => signed('patch', path).send(body),
+        delete: (path: string) => signed('delete', path),
+        /** The file is the whole body. */
+        upload: (path: string, bytes: Buffer, type = 'image/jpeg') =>
+          signed('post', path).set('Content-Type', type).send(bytes),
       };
     },
     async city(slug: string, lat: number, lng: number) {

@@ -3,6 +3,12 @@ import {
   dishDetailSchema,
   errorResponseSchema,
   healthResponseSchema,
+  logListSchema,
+  logPhotoSchema,
+  logSchema,
+  moderationReportListSchema,
+  placeScoresSchema,
+  publicProfileSchema,
   meResponseSchema,
   nearbyResponseSchema,
   placeDetailSchema,
@@ -13,6 +19,10 @@ import {
   type CompleteRegistrationRequest,
   type CreateBranchRequest,
   type CreateDishRequest,
+  type CreateLogRequest,
+  type CreateReportRequest,
+  type CreatedLogResponse,
+  type UpdateLogRequest,
   type CreatePlaceRequest,
   type CreatedResponse,
   type DeleteAccountRequest,
@@ -60,7 +70,8 @@ export function createApiClient(baseUrl = '') {
 
   async function send(method: string, path: string, body?: unknown, token?: string) {
     const headers: Record<string, string> = {};
-    if (body !== undefined) headers['content-type'] = 'application/json';
+    const file = body instanceof Blob ? body : undefined;
+    if (body !== undefined) headers['content-type'] = file ? file.type : 'application/json';
     if (token) headers.authorization = `Bearer ${token}`;
 
     let response: Response;
@@ -68,7 +79,7 @@ export function createApiClient(baseUrl = '') {
       response = await fetch(`${baseUrl}/api/v1${path}`, {
         method,
         headers,
-        body: body === undefined ? undefined : JSON.stringify(body),
+        body: file ?? (body === undefined ? undefined : JSON.stringify(body)),
         cache: 'no-store',
       });
     } catch {
@@ -158,6 +169,12 @@ export function createApiClient(baseUrl = '') {
     return { slug: answer.slug };
   }
 
+  /** A signed-in read, checked against its schema. */
+  async function readMine<T>(schema: { parse: (value: unknown) => T }, path: string) {
+    const response = await authorized('GET', path);
+    return schema.parse(await response.json());
+  }
+
   const me = async (response: Response): Promise<MeResponse> =>
     meResponseSchema.parse(await response.json());
 
@@ -202,6 +219,68 @@ export function createApiClient(baseUrl = '') {
 
     createDish: (slug: string, input: CreateDishRequest) =>
       add(`/places/${part(slug)}/dishes`, input),
+
+    getPlaceScores: (slug: string) => read(placeScoresSchema, `/places/${part(slug)}/scores`),
+
+    /** Logs of the place as a whole. */
+    getPlaceLogs: (slug: string, cursor?: string) =>
+      read(logListSchema, `/places/${part(slug)}/logs${query({ cursor })}`),
+
+    getDishLogs: (slug: string, dishSlug: string, cursor?: string) =>
+      read(
+        logListSchema,
+        `/places/${part(slug)}/dishes/${part(dishSlug)}/logs${query({ cursor })}`,
+      ),
+
+    getLog: (id: string) => read(logSchema, `/logs/${part(id)}`),
+
+    getProfile: (username: string) => read(publicProfileSchema, `/users/${part(username)}`),
+
+    /** Empty for a private profile; its owner uses getMyLogs. */
+    getUserLogs: (username: string, cursor?: string) =>
+      read(logListSchema, `/users/${part(username)}/logs${query({ cursor })}`),
+
+    getMyLogs: (cursor?: string) => readMine(logListSchema, `/me/logs${query({ cursor })}`),
+
+    getMyLog: (id: string) => readMine(logSchema, `/me/logs/${part(id)}`),
+
+    async createLog(input: CreateLogRequest): Promise<CreatedLogResponse> {
+      const response = await authorized('POST', '/logs', input);
+      const answer = (await response.json().catch(() => undefined)) as
+        | Partial<CreatedLogResponse>
+        | undefined;
+      if (typeof answer?.id !== 'string') throw new ApiError('internal_error', response.status);
+      return { id: answer.id };
+    },
+
+    async updateLog(id: string, input: UpdateLogRequest): Promise<void> {
+      await authorized('PATCH', `/logs/${part(id)}`, input);
+    },
+
+    async deleteLog(id: string): Promise<void> {
+      await authorized('DELETE', `/logs/${part(id)}`);
+    },
+
+    /** The API re-makes the picture and drops its location and camera data. */
+    async addLogPhoto(logId: string, file: Blob) {
+      const response = await authorized('POST', `/logs/${part(logId)}/photos`, file);
+      return logPhotoSchema.parse(await response.json());
+    },
+
+    async deleteLogPhoto(logId: string, photoId: string): Promise<void> {
+      await authorized('DELETE', `/logs/${part(logId)}/photos/${part(photoId)}`);
+    },
+
+    /** The address to put in an image tag. */
+    photoUrl: (path: string) => `${baseUrl}${path}`,
+
+    async report(input: CreateReportRequest): Promise<void> {
+      await authorized('POST', '/reports', input);
+    },
+
+    // Moderators only.
+    getReports: (cursor?: string) =>
+      readMine(moderationReportListSchema, `/moderation/reports${query({ cursor })}`),
 
     /** A file to download, not to fetch. */
     placesDataUrl: () => `${baseUrl}/api/v1/data/places.json`,

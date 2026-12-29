@@ -31,8 +31,8 @@ Every table (except counters): `id` (UUID v7), `created_at`; editable ones also 
 
 | Table | Main columns | Rules |
 |---|---|---|
-| `logs` | user_id, branch_id, place_id, dish_id?, rating, worth_it?, price?, currency?, review?, visited_on, hidden_at?, hidden_reason? | rating 1-10; dish and branch belong to the same place |
-| `log_photos` | log_id, storage_key, width, height, position | at most 4 |
+| `logs` | user_id, branch_id, place_id, dish_id?, rating, worth_it?, price?, currency, review?, visited_on, hidden_at?, hidden_reason? | rating 1-10; no dish means the place as a whole; dish and branch belong to the same place (checked by the API) |
+| `log_photos` | log_id, storage_key, width, height, position | position 0-3, unique per log, so at most 4. The file itself is outside the database |
 | `likes` | user_id, target_type, target_id | unique per user and target |
 | `comments` | user_id, target_type, target_id, body, hidden_at? | |
 | `follows` | follower_id, followee_id, status | accepted or pending; not yourself |
@@ -45,16 +45,21 @@ Every table (except counters): `id` (UUID v7), `created_at`; editable ones also 
 
 | Table | Main columns | Rules |
 |---|---|---|
-| `reports` | reporter_id?, target_type, target_id, reason, note?, status, resolved_by? | one open report per person and target |
+| `reports` | reporter_id?, target_type, target_id, reason, note?, status, resolved_by? | one open report per person and target; `target_id` has no foreign key and may outlive its target |
 | `audit_events` | actor_id?, action, success, reason?, target_type?, target_id?, ip?, details | written in the same transaction, never edited (IPs removed after 90 days) |
 
 ## Scores
 
-`dish_stats` and `place_stats` (raters, average, score) are recalculated for the affected dish or place in the same transaction as a log change.
+`dish_stats` and `place_stats` (raters, average, score) are recalculated for the affected dish or place in the same transaction as a log change: add, edit, delete, hide, unhide, account deletion. A lock per dish or place makes concurrent changes take turns. No row means no rating.
 
-- Only each user's latest log counts, per dish, and per place for whole-place logs.
-- `score = v/(v+m) * R + m/(v+m) * C`: `v` raters, `R` their average, `C` the average across all dishes (or places), `m = 5`. Tune `m` with real data.
+- Only each user's latest log counts, per dish, and per place for whole-place logs. Latest means the latest visit date, then the latest written. Hidden logs do not count. Private users count.
+- `score = v/(v+m) * R + m/(v+m) * C`: `v` raters, `R` their average, `C` the mean of the averages of all dishes (or places), `m = 5`. Tune `m` with real data.
+- A score uses the `C` of the moment it was calculated; other rows are not rewritten when `C` moves. Recalculate all before building "top" lists.
 - Averages are displayed from 3 raters.
+
+## Prices
+
+A price on a dish log updates `branch_dishes` unless the stored price is from a later day (in the city's time zone). Deleting or hiding a log does not bring the earlier price back.
 
 ## Search
 
@@ -62,8 +67,8 @@ Every table (except counters): `id` (UUID v7), `created_at`; editable ones also 
 
 ## Deleting an account
 
-Everything personal cascades. `created_by` and `reporter_id` become empty. Affected scores are recalculated.
+Everything personal cascades. `created_by`, `reporter_id` and `resolved_by` become empty. Affected scores are recalculated, and photo files are removed after the transaction.
 
 ## Indexes to start with
 
-`logs (user_id, visited_on, id)`, `logs (dish_id, created_at, id)`, `logs (place_id, created_at, id)`, `follows (follower_id)`, `notifications (user_id, created_at, id)`, `branches (city_id)`. Add others only after measuring.
+`logs (user_id, visited_on, id)`, `logs (dish_id, visited_on, id)`, `logs (place_id, visited_on, id)` (lists are newest visit first), `follows (follower_id)`, `notifications (user_id, created_at, id)`, `branches (city_id)`. Add others only after measuring.

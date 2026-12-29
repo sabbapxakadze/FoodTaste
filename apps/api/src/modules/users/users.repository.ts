@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, inArray, isNull } from 'drizzle-orm';
 import { DATABASE, type Database, type Executor } from '../../infra/database.js';
 import { users } from '../../infra/schema.js';
 
@@ -17,6 +17,26 @@ export class UsersRepository {
   async findById(id: string) {
     const [user] = await this.db.select().from(users).where(eq(users.id, id));
     return user;
+  }
+
+  async findByUsername(username: string) {
+    const [user] = await this.db.select().from(users).where(eq(users.username, username));
+    return user;
+  }
+
+  namesByIds(ids: string[]) {
+    return this.db
+      .select({ id: users.id, username: users.username, displayName: users.displayName })
+      .from(users)
+      .where(inArray(users.id, ids));
+  }
+
+  /** Not run here: a list of ids for another query to filter by. */
+  publicAuthorIds() {
+    return this.db
+      .select({ id: users.id })
+      .from(users)
+      .where(and(eq(users.isPrivate, false), isNull(users.suspendedAt)));
   }
 
   transaction<T>(work: (tx: Executor) => Promise<T>) {

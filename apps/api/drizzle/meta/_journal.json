@@ -50,6 +50,13 @@
       "when": 1798558478586,
       "tag": "0006_search_text",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798567778375,
+      "tag": "0007_logs",
+      "breakpoints": true
     }
   ]
 }

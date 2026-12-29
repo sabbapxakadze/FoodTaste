@@ -8,7 +8,8 @@ import styles from './Header.module.css';
 
 export function Header() {
   const t = useTranslations('Header');
-  const { status } = useSession();
+  const session = useSession();
+  const { status } = session;
 
   return (
     <header className={styles.header}>
@@ -28,6 +29,11 @@ export function Header() {
           </Link>
         </nav>
         <LanguageSwitcher />
+        {session.status === 'signed-in' && (
+          <Link className={styles.link} href={`/u/${session.me.username}`}>
+            {t('diary')}
+          </Link>
+        )}
         {status === 'signed-in' && (
           <Link className={styles.link} href="/account">
             {t('account')}

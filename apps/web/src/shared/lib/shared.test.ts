@@ -23,7 +23,18 @@ describe('typed values', () => {
     expect(optionalPrice(' 14,50 ')).toBe('14.50');
   });
 
-  it('returns only to the adding pages after sign-in', () => {
+  it('returns only to the adding and rating pages after sign-in', () => {
+    const id = '3f0c2f7e-7a1a-4c55-9a59-0d7f7a1f2b11';
+    for (const good of [
+      '/log/new?place=cafe-1',
+      '/log/new?place=cafe-1&dish=khinkali',
+      `/logs/${id}`,
+      `/logs/${id}/edit`,
+      '/places/cafe-1/dishes/new?from=log',
+    ]) {
+      expect(safeNext(good)).toBe(good);
+    }
+    expect(safeNext('/log/new?place=cafe-1&next=//evil.example')).toBeUndefined();
     expect(safeNext('/places/new?city=ge/kutaisi')).toBe('/places/new?city=ge/kutaisi');
     expect(safeNext('/places/cafe-1/dishes/new')).toBe('/places/cafe-1/dishes/new');
     for (const bad of ['//evil.example', 'https://evil.example', '/account', '/places/../login', null]) {

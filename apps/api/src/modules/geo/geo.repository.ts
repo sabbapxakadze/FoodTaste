@@ -18,6 +18,7 @@ export class GeoRepository {
         nameKa: cities.nameKa,
         nameEn: cities.nameEn,
         currency: countries.currency,
+        timeZone: cities.timeZone,
         lat: cities.lat,
         lng: cities.lng,
       })

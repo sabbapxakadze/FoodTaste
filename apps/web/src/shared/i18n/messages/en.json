@@ -14,7 +14,8 @@
     "menu": "Main menu",
     "search": "Search",
     "nearby": "Nearby",
-    "addPlace": "Add a place"
+    "addPlace": "Add a place",
+    "diary": "Diary"
   },
   "Titles": {
     "login": "Sign in",
@@ -251,10 +252,31 @@
     },
     "branchId": {
       "required_with_price": "Choose the branch where you saw this price.",
-      "unknown_branch": "This branch does not belong to the place. Reload the page."
+      "unknown_branch": "This branch does not belong to the place. Reload the page.",
+      "invalid_format": "Choose the branch you visited."
     },
     "city": {
       "unknown_city": "This city is not in our list. Reload the page."
+    },
+    "rating": {
+      "invalid_type": "Choose a rating."
+    },
+    "visitedOn": {
+      "custom": "The date cannot be in the future.",
+      "invalid_format": "Enter a date.",
+      "in_future": "The date cannot be in the future.",
+      "too_old": "Choose a date from 2000 or later."
+    },
+    "review": {
+      "invalid_format": "The review has characters that are not allowed."
+    },
+    "reason": {
+      "invalid_value": "Choose a reason."
+    },
+    "photo": {
+      "unsupported_type": "Only JPEG, PNG and WebP pictures can be added.",
+      "invalid_image": "This file could not be read as a picture.",
+      "too_many": "The log already has 4 photos."
     }
   },
   "Footer": {
@@ -302,13 +324,22 @@
       "food": "Food",
       "drink": "Drink",
       "dessert": "Dessert"
-    }
+    },
+    "placeScore": "The place:",
+    "rate": "Rate this",
+    "reviews": "Reviews of the place",
+    "reviewsHelp": "Ratings of dishes are shown on each dish’s page.",
+    "noReviews": "No reviews of the place yet."
   },
   "DishPage": {
     "metaTitle": "{dish} at {place}, {city}",
     "description": "Price of {dish} at {place} in {city}.",
     "latestPrice": "Latest price",
-    "unavailable": "This dish is no longer available."
+    "unavailable": "This dish is no longer available.",
+    "score": "Score:",
+    "rate": "Rate this",
+    "reviews": "Reviews",
+    "noReviews": "No reviews of this dish yet."
   },
   "Search": {
     "title": "Search",
@@ -389,5 +420,113 @@
     "licence": "You may use and share this list under the Open Database License. Credit OpenStreetMap, and keep a changed database open under the same licence.",
     "scope": "The licence covers the list of places and locations only, not dishes, prices, reviews or user accounts.",
     "download": "Download the places list (JSON)"
+  },
+  "Score": {
+    "count": "{count, plural, =0 {No ratings yet} one {# rating} other {# ratings}}",
+    "average": "{average} out of 10 ({count, plural, one {# rating} other {# ratings}})"
+  },
+  "LogForm": {
+    "rating": "Your rating, from 1 to 10",
+    "worthIt": "Was it worth the price?",
+    "yes": "Yes",
+    "no": "No",
+    "notSaid": "Not said",
+    "review": "Review (optional)",
+    "reviewHint": "Up to {max} characters.",
+    "price": "Price paid (optional)",
+    "priceIn": "Price paid in {currency} (optional)",
+    "visitedOn": "Date of the visit"
+  },
+  "Photos": {
+    "label": "Photos (optional)",
+    "hint": "Up to {count} photos, JPEG, PNG or WebP, 8 MB each. Only your own pictures.",
+    "preview": "Chosen photo: {name}",
+    "current": "Photo {number}",
+    "remove": "Remove",
+    "keep": "Keep",
+    "removeNamed": "Remove {name}",
+    "removeNumbered": "Remove photo {number}",
+    "keepNumbered": "Keep photo {number}",
+    "willBeRemoved": "Photo {number} will be removed when you save.",
+    "refused": {
+      "type": "{name}: only JPEG, PNG and WebP pictures can be added.",
+      "size": "{name}: the file is larger than 8 MB.",
+      "count": "{name}: there is no room for more photos."
+    },
+    "uploading": "Uploading photo {number} of {total}…",
+    "failedTitle": "Saved, but not every photo",
+    "failed": "Your log was saved. These photos were not uploaded:",
+    "openLog": "Open the log",
+    "tryAgain": "Add photos again"
+  },
+  "NewLog": {
+    "title": "Rate: {place}",
+    "branch": "Branch",
+    "chooseBranch": "Choose the branch",
+    "dish": "What are you rating?",
+    "wholePlace": "The place as a whole",
+    "addDish": "The dish is not listed? Add it",
+    "submit": "Save"
+  },
+  "LogCard": {
+    "rating": "{rating}/10",
+    "wholePlace": "the place as a whole",
+    "visited": "Visited {date}",
+    "worthIt": "Worth the price",
+    "notWorthIt": "Not worth the price",
+    "paid": "Paid {price}",
+    "photo": "Photo {number} by {name}",
+    "hidden": "A moderator hid this log. Only you can see it. Reason: {reason}"
+  },
+  "LogFeed": {
+    "shown": "{count, plural, one {# log shown} other {# logs shown}}",
+    "more": "Load more"
+  },
+  "LogPage": {
+    "title": "Log",
+    "metaTitle": "{target}: {rating}/10 by {name}",
+    "description": "{name} rated {target} {rating} out of 10.",
+    "loading": "Loading…",
+    "notFound": "This log does not exist, or you cannot see it.",
+    "signIn": "Is it yours? Sign in",
+    "edit": "Edit",
+    "delete": "Delete…",
+    "warning": "This log and its photos will be deleted. This cannot be undone.",
+    "confirm": "Delete forever",
+    "cancel": "Cancel"
+  },
+  "EditLog": {
+    "title": "Edit your log",
+    "submit": "Save changes",
+    "cancel": "Cancel"
+  },
+  "Diary": {
+    "title": "Diary of {name}",
+    "description": "Dishes and places rated by {name}.",
+    "count": "{count, plural, one {# log} other {# logs}}",
+    "private": "This profile is private.",
+    "empty": "Nothing has been logged yet.",
+    "loading": "Loading…"
+  },
+  "Report": {
+    "open": {
+      "log": "Report this review",
+      "photo": "Report this photo",
+      "place": "Report this place",
+      "user": "Report this profile"
+    },
+    "reason": "Reason",
+    "choose": "Choose a reason",
+    "reasons": {
+      "spam": "Spam or advertising",
+      "offensive": "Offensive",
+      "false_info": "False information",
+      "not_own_photo": "Not the author’s own photo",
+      "other": "Something else"
+    },
+    "note": "Note (optional)",
+    "send": "Send report",
+    "cancel": "Cancel",
+    "sent": "Thank you. The report was sent."
   }
 }

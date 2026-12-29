@@ -22,20 +22,23 @@ interface Props {
   branches: Branch[];
   currency?: string;
   initial?: string;
+  /** Came from the rating form, and goes back to it with the dish chosen. */
+  fromLog?: boolean;
 }
 
 const FIELDS = ['nameKa', 'nameEn', 'price'];
 
 export function AddDishForm(props: Props) {
   const next = `/places/${props.place}/dishes/new`;
+  const query = props.fromLog ? '?from=log' : props.initial ? `?city=${props.initial}` : '';
   return (
-    <SignedInOnly next={props.initial ? `${next}?city=${props.initial}` : next}>
+    <SignedInOnly next={`${next}${query}`}>
       <Form {...props} />
     </SignedInOnly>
   );
 }
 
-function Form({ place, branches, currency }: Props) {
+function Form({ place, branches, currency, fromLog }: Props) {
   const t = useTranslations('AddDish');
   const tPlace = useTranslations('PlacePage');
   const locale = useLocale();
@@ -46,6 +49,9 @@ function Form({ place, branches, currency }: Props) {
   const [branchId, setBranchId] = useState(branches.length === 1 ? branches[0]!.id : '');
   const branch = branches.find((b) => b.id === branchId) ?? branches[0];
   const address = branch ? `/${branch.countryCode}/${branch.citySlug}/${place}` : '/';
+  /** Where a new dish, or a similar one that already exists, leads. */
+  const dishAddress = (slug: string) =>
+    fromLog ? `/log/new?place=${place}&dish=${slug}` : `${address}/${slug}`;
 
   const { formProps, errors, pending } = useForm({
     schema: createDishRequestSchema,
@@ -62,7 +68,10 @@ function Form({ place, branches, currency }: Props) {
         (name) => api.getSimilarDishes(place, name),
         (confirmedNotDuplicate) => api.createDish(place, { ...input, confirmedNotDuplicate }),
       );
-      if (created) router.push(`${address}/${created.slug}`);
+      if (!created) return;
+      router.push(dishAddress(created.slug));
+      // Drops pages kept in the browser that do not list the new dish yet.
+      router.refresh();
     },
     explain: (error) =>
       error.code === 'too_many_requests' ? { fields: { limit: 'daily' } } : undefined,
@@ -113,7 +122,7 @@ function Form({ place, branches, currency }: Props) {
       {similar.similar ? (
         <SimilarList
           entries={similar.similar}
-          href={(slug) => `${address}/${slug}`}
+          href={dishAddress}
           onConfirm={similar.confirm}
         />
       ) : (

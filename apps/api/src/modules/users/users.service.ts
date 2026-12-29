@@ -26,6 +26,19 @@ export class UsersService {
     return this.repository.findById(id);
   }
 
+  findByUsername(username: string) {
+    return this.repository.findByUsername(username);
+  }
+
+  namesByIds(ids: string[]) {
+    return this.repository.namesByIds(ids);
+  }
+
+  /** For filtering in a query: people whose logs anyone may read. */
+  publicAuthorIds() {
+    return this.repository.publicAuthorIds();
+  }
+
   /** The signed-in person's own data. */
   async me(id: string): Promise<MeResponse> {
     const user = await this.repository.findById(id);

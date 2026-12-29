@@ -12,6 +12,10 @@ describe('script policy', () => {
     expect(contentSecurityPolicy('abc', false)).not.toContain('unsafe-');
   });
 
+  it('allows previews of chosen photos', () => {
+    expect(contentSecurityPolicy('abc', false)).toMatch(/img-src [^;]*blob:/);
+  });
+
   it('allows eval in development only', () => {
     expect(scripts(true)).toContain("'unsafe-eval'");
   });

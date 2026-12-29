@@ -73,6 +73,86 @@ export class PlacesRepository {
     await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${key}, 0))`);
   }
 
+  // Not run here: lists of ids for other queries to filter by.
+
+  shownPlaceIds() {
+    return this.db.select({ id: places.id }).from(places).where(placeShown);
+  }
+
+  shownBranchIds() {
+    return this.db.select({ id: branches.id }).from(branches).where(branchShown);
+  }
+
+  shownDishIds() {
+    return this.db.select({ id: dishes.id }).from(dishes).where(dishShown);
+  }
+
+  async findShownBranch(id: string, executor: Executor) {
+    const [row] = await executor
+      .select()
+      .from(branches)
+      .where(and(eq(branches.id, id), branchShown));
+    return row;
+  }
+
+  async findShownPlace(id: string, executor: Executor) {
+    const [row] = await executor.select().from(places).where(and(eq(places.id, id), placeShown));
+    return row;
+  }
+
+  // Whatever their status: an author still sees the names on their own logs.
+
+  async branchCity(branchId: string, executor: Executor) {
+    const [row] = await executor
+      .select({ cityId: branches.cityId })
+      .from(branches)
+      .where(eq(branches.id, branchId));
+    return row!.cityId;
+  }
+
+  branchCities(ids: string[]) {
+    return this.db
+      .select({ id: branches.id, cityId: branches.cityId })
+      .from(branches)
+      .where(inArray(branches.id, ids));
+  }
+
+  placeNames(ids: string[]) {
+    return this.db
+      .select({ id: places.id, slug: places.slug, nameKa: places.nameKa, nameEn: places.nameEn })
+      .from(places)
+      .where(inArray(places.id, ids));
+  }
+
+  async dishNames(ids: string[]) {
+    if (ids.length === 0) return [];
+    return this.db
+      .select({ id: dishes.id, slug: dishes.slug, nameKa: dishes.nameKa, nameEn: dishes.nameEn })
+      .from(dishes)
+      .where(inArray(dishes.id, ids));
+  }
+
+  /**
+   * Saves a price seen on a visit, unless a later one is already stored. Dates are compared in
+   * the city's time zone.
+   */
+  async recordPrice(
+    price: { branchId: string; dishId: string; lastPrice: string; lastPriceAt: Date },
+    visitedOn: string,
+    timeZone: string,
+    tx: Executor,
+  ) {
+    await tx
+      .insert(branchDishes)
+      .values(price)
+      .onConflictDoUpdate({
+        target: [branchDishes.branchId, branchDishes.dishId],
+        set: { lastPrice: price.lastPrice, lastPriceAt: price.lastPriceAt },
+        setWhere: sql`${branchDishes.lastPriceAt} is null
+          or (${branchDishes.lastPriceAt} at time zone ${timeZone})::date <= ${visitedOn}::date`,
+      });
+  }
+
   private hasBranchIn(cityIds: string[], executor: Executor = this.db) {
     return exists(
       executor
@@ -130,8 +210,8 @@ export class PlacesRepository {
       .orderBy(asc(dishes.category), asc(dishes.slug));
   }
 
-  async findDish(placeId: string, slug: string) {
-    const [dish] = await this.db
+  async findDish(placeId: string, slug: string, executor: Executor = this.db) {
+    const [dish] = await executor
       .select()
       .from(dishes)
       .where(and(eq(dishes.placeId, placeId), eq(dishes.slug, slug), dishShown));

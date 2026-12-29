@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { AuthGuard } from '../../common/auth.js';
 import { AuditModule } from '../audit/audit.module.js';
+import { LogsModule } from '../logs/logs.module.js';
 import { RateLimitModule } from '../rate-limit/rate-limit.module.js';
 import { UsersModule } from '../users/users.module.js';
 import { AccountController } from './account.controller.js';
@@ -19,7 +20,7 @@ import { SessionRepository } from './session.repository.js';
 import { SessionService } from './session.service.js';
 
 @Module({
-  imports: [AuditModule, RateLimitModule, UsersModule],
+  imports: [AuditModule, LogsModule, RateLimitModule, UsersModule],
   controllers: [AuthController, AccountController, GoogleController],
   providers: [
     AuthService,

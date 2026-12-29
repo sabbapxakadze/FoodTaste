@@ -1,13 +1,17 @@
 import { getLocale, getTranslations } from 'next-intl/server';
-import { getPlaceInCity } from '../../../shared/api/server';
+import { ScoreText } from '../../../entities/log';
+import { ReportButton } from '../../../features/report';
+import { getPlaceInCity, orNotFound, serverApi } from '../../../shared/api/server';
 import { Link } from '../../../shared/i18n';
 import { formatDate, formatPrice } from '../../../shared/lib';
 import { localAddress, localName } from '../../../shared/lib/names';
 import { publicMetadata } from '../../../shared/metadata';
 import { MapView, Name, Page, styles } from '../../../shared/ui';
+import { LogFeed } from '../../../widgets/log-feed';
 
 interface Props {
   params: Promise<{ country: string; city: string; place: string }>;
+  searchParams: Promise<{ cursor?: string | string[] }>;
 }
 
 async function read({ params }: Props) {
@@ -15,13 +19,21 @@ async function read({ params }: Props) {
   return getPlaceInCity(country, city, place);
 }
 
+/** Which page of the reviews was asked for. */
+async function readCursor({ searchParams }: Props) {
+  const { cursor } = await searchParams;
+  return typeof cursor === 'string' ? cursor : undefined;
+}
+
 export async function generateMetadata(props: Props) {
   const { city, place } = await read(props);
+  const cursor = await readCursor(props);
+  const query = cursor ? `?${new URLSearchParams({ cursor })}` : '';
   const locale = await getLocale();
   const t = await getTranslations('PlacePage');
   const values = { place: localName(place, locale).text, city: localName(city, locale).text };
   return publicMetadata({
-    path: `/${city.countryCode}/${city.slug}/${place.slug}`,
+    path: `/${city.countryCode}/${city.slug}/${place.slug}${query}`,
     title: t('metaTitle', values),
     description: t('description', values),
   });
@@ -36,6 +48,11 @@ export async function PlacePage(props: Props) {
   const base = `/${city.countryCode}/${city.slug}`;
   const open = place.status !== 'closed';
   const several = branches.length > 1;
+  const cursor = await readCursor(props);
+  const [scores, logs] = await Promise.all([
+    orNotFound(serverApi.getPlaceScores(place.slug)),
+    orNotFound(serverApi.getPlaceLogs(place.slug, cursor)),
+  ]);
 
   return (
     <Page title={name}>
@@ -47,6 +64,13 @@ export async function PlacePage(props: Props) {
         </Link>
       </p>
       {!open && <p className={styles.alert}>{tPlaces('closedNotice')}</p>}
+      <p>
+        {t('placeScore')} <ScoreText score={scores.place} />
+      </p>
+      <Link className={styles.button} href={`/log/new?place=${place.slug}`}>
+        {t('rate')}
+      </Link>
+      <ReportButton type="place" target={place.slug} />
 
       <section className={styles.section}>
         <h2 className={styles.heading}>{several ? t('branches') : t('address')}</h2>
@@ -94,6 +118,7 @@ export async function PlacePage(props: Props) {
                 <span className={styles.badge}>{t('unavailable')}</span>
               )}
               <span className={styles.hint}>{t(`dishCategory.${dish.category}`)}</span>
+              <ScoreText score={scores.dishes.find((d) => d.slug === dish.slug)?.score} />
               <span>
                 {dish.lastPrice === null
                   ? t('noPrice')
@@ -116,6 +141,18 @@ export async function PlacePage(props: Props) {
             {t('addDish')}
           </Link>
         )}
+      </section>
+
+      <section className={styles.section}>
+        <h2 className={styles.heading}>{t('reviews')}</h2>
+        <p className={styles.hint}>{t('reviewsHelp')}</p>
+        <LogFeed
+          key={`${place.slug} ${cursor ?? ''}`}
+          first={logs}
+          source={{ type: 'place', place: place.slug }}
+          path={`${base}/${place.slug}`}
+          empty={t('noReviews')}
+        />
       </section>
     </Page>
   );

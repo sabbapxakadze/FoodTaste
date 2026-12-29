@@ -14,8 +14,9 @@ export function contentSecurityPolicy(nonce: string, isDev: boolean) {
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ''}`,
     `style-src 'self' ${isDev ? "'unsafe-inline'" : `'nonce-${nonce}'`}`,
-    // Map pictures are the only thing loaded from another site.
-    `img-src 'self' data: ${TILE_ORIGIN}`,
+    // Map pictures are the only thing loaded from another site. `blob:` shows a chosen photo
+    // before it is uploaded.
+    `img-src 'self' data: blob: ${TILE_ORIGIN}`,
     "font-src 'self'",
     "connect-src 'self'",
     "object-src 'none'",

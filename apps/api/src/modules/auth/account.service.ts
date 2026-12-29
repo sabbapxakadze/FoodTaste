@@ -5,6 +5,7 @@ import { ApiError } from '../../common/errors.js';
 import { CONFIG, type Config } from '../../infra/config.js';
 import { Mailer } from '../../infra/mailer.js';
 import { AuditService, type AuditAction } from '../audit/audit.service.js';
+import { LogsService } from '../logs/logs.service.js';
 import { RateLimitService } from '../rate-limit/rate-limit.service.js';
 import { UsersService } from '../users/users.service.js';
 import { passwordChangedMail } from './auth.emails.js';
@@ -32,6 +33,7 @@ export class AccountService {
     private readonly passwords: PasswordService,
     private readonly sessions: SessionService,
     private readonly users: UsersService,
+    private readonly logs: LogsService,
     private readonly audit: AuditService,
     private readonly limits: RateLimitService,
     private readonly ipLimits: IpLimitService,
@@ -78,7 +80,7 @@ export class AccountService {
       throw new ApiError('forbidden', [{ field: 'session', code: 'sign_in_again' }]);
     }
 
-    await this.repository.transaction(async (tx) => {
+    const photoFiles = await this.repository.transaction(async (tx) => {
       // Recorded first: deleting the person then removes their id from this and older rows.
       await this.audit.record({ action: 'account_deleted', success: true, actorId: user.id, ip }, tx);
       // Links made before the account existed have only the address, so no cascade reaches them.
@@ -87,8 +89,13 @@ export class AccountService {
       if (!(await this.sessions.isLive(user.id, signedIn.sessionId, tx))) {
         throw new ApiError('unauthorized');
       }
+      // The database would remove the logs by itself, but the scores have to be counted again.
+      const files = await this.logs.removeAllOf(user.id, tx);
       await this.users.remove(user.id, tx);
+      return files;
     });
+    // Only now: a file cannot be brought back if the transaction fails.
+    await this.logs.removeFiles(photoFiles);
   }
 
   /** An access token stays valid for minutes after signing out; these changes do not accept that. */

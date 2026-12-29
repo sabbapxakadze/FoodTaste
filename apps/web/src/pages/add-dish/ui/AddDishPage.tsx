@@ -7,7 +7,7 @@ import { AddDishForm } from './AddDishForm';
 
 interface Props {
   params: Promise<{ place: string }>;
-  searchParams: Promise<{ city?: string | string[] }>;
+  searchParams: Promise<{ city?: string | string[]; from?: string | string[] }>;
 }
 
 export async function generateMetadata({ params }: Props) {
@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: Props) {
 
 export async function AddDishPage({ params, searchParams }: Props) {
   const place = await getPlace((await params).place);
-  const { city } = await searchParams;
+  const { city, from } = await searchParams;
   const initial = typeof city === 'string' ? city : undefined;
   const t = await getTranslations('AddDish');
   const inCity = place.branches.filter((b) => `${b.countryCode}/${b.citySlug}` === initial);
@@ -36,7 +36,13 @@ export async function AddDishPage({ params, searchParams }: Props) {
 
   return (
     <Page title={t('title', { place: localName(place, await getLocale()).text })}>
-      <AddDishForm place={place.slug} branches={branches} currency={currency} initial={initial} />
+      <AddDishForm
+        place={place.slug}
+        branches={branches}
+        currency={currency}
+        initial={initial}
+        fromLog={from === 'log'}
+      />
     </Page>
   );
 }

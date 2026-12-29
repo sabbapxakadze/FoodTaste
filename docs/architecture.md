@@ -5,7 +5,7 @@
 ```
 Browser ──> Next.js (web) ──/api/*──> NestJS API ──> PostgreSQL
 Phone app (later) ─────────────────>      │
-                                          └──> S3-compatible photo storage
+                                          └──> photo files (local disk; R2 at deploy)
 ```
 
 One API, one database: a **modular monolith**. No microservices, queues or Redis until a measured need.
@@ -36,7 +36,7 @@ apps/api/src/
 
 Modules: `auth`, `users`, `geo`, `places` (places, branches, dishes), `logs`, `media`, `social`, `feed`, `lists`, `notifications`, `moderation`, `search`. Search currently lives in `places`, whose tables are all it reads. `/api/v1/data/places.json` is the public ODbL download.
 
-A module uses another only through the service it exports, never its repository or tables. Lint enforces this.
+A module uses another only through the service it exports, never its repository or tables. Lint enforces the imports. Where one module's query must filter by another's rules (logs by public author and shown place), the owner gives a sub-query through its service. `logs` owns logs, photos and scores; `media` handles image files; `moderation` owns reports.
 
 ### Conventions
 
@@ -78,7 +78,7 @@ The browser calls `/api/*` on the web app's own address, and the web app forward
 
 ## Photos
 
-The client asks the API for a short-lived upload address and sends the file straight to storage. The API then checks the bytes, resizes, converts to WebP, strips metadata, stores the result under a random key and deletes the original. Clients load photos from the storage's public address, not through the API. A private user's photos need their own answer in phase 4.
+The client sends the file to the API as the request body. The API checks the bytes, resizes, converts to WebP, strips metadata and stores the result under a random name through a small storage interface, on local disk (`PHOTOS_DIR`, default `.data/photos`). Clients load photos through the API, which checks who may see them; a photo that is not public needs a signed, short-lived address. Cloudflare R2 is still the plan at deploy: [adr/0008-photos-through-the-api.md](adr/0008-photos-through-the-api.md).
 
 ## Hosting (free while building)
 
@@ -87,7 +87,7 @@ The client asks the API for a short-lived upload address and sends the file stra
 | Web | Decided later (Vercel Hobby or Render) |
 | API | Decided later (Vercel Hobby or Render) |
 | Database | Neon free |
-| Photos | Cloudflare R2 |
+| Photos | Cloudflare R2 (local disk until the first deploy) |
 
 The API keeps no state in memory, so either choice works. Options and limits: [adr/0006-free-hosting.md](adr/0006-free-hosting.md).
 

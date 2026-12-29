@@ -4,6 +4,7 @@ import { sql } from 'drizzle-orm';
 import {
   boolean,
   check,
+  date,
   doublePrecision,
   index,
   inet,
@@ -12,6 +13,7 @@ import {
   numeric,
   pgTable,
   primaryKey,
+  smallint,
   type AnyPgColumn,
   text,
   timestamp,
@@ -288,5 +290,128 @@ export const branchDishes = pgTable(
     primaryKey({ columns: [t.branchId, t.dishId] }),
     index('branch_dishes_dish_id').on(t.dishId),
     check('branch_dishes_price', sql`${t.lastPrice} > 0`),
+  ],
+);
+
+// Logs, scores and reports (phase 4). None of this is part of the public places export.
+
+/** One visit by one person: a dish at a branch, or the branch as a whole (no dish). */
+export const logs = pgTable(
+  'logs',
+  {
+    id: id(),
+    userId: userId(),
+    branchId: uuid('branch_id')
+      .notNull()
+      .references(() => branches.id),
+    placeId: uuid('place_id')
+      .notNull()
+      .references(() => places.id),
+    dishId: uuid('dish_id').references(() => dishes.id),
+    rating: smallint('rating').notNull(),
+    worthIt: boolean('worth_it'),
+    price: numeric('price', { precision: 10, scale: 2 }),
+    currency: text('currency').notNull(),
+    review: text('review'),
+    visitedOn: date('visited_on', { mode: 'string' }).notNull(),
+    hiddenAt: time('hidden_at'),
+    hiddenReason: text('hidden_reason'),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index('logs_user_visited').on(t.userId, t.visitedOn, t.id),
+    index('logs_dish_visited').on(t.dishId, t.visitedOn, t.id),
+    index('logs_place_visited').on(t.placeId, t.visitedOn, t.id),
+    check('logs_rating', sql`${t.rating} between 1 and 10`),
+    check('logs_price', sql`${t.price} > 0`),
+    check('logs_review_length', sql`char_length(${t.review}) between 1 and 2000`),
+    check('logs_visited_on', sql`${t.visitedOn} >= date '2000-01-01'`),
+    check('logs_hidden', sql`(${t.hiddenAt} is null) = (${t.hiddenReason} is null)`),
+  ],
+);
+
+const logId = () =>
+  uuid('log_id')
+    .notNull()
+    .references(() => logs.id, { onDelete: 'cascade' });
+
+export const logPhotos = pgTable(
+  'log_photos',
+  {
+    id: id(),
+    logId: logId(),
+    storageKey: text('storage_key').notNull().unique(),
+    width: integer('width').notNull(),
+    height: integer('height').notNull(),
+    position: smallint('position').notNull(),
+    createdAt: createdAt(),
+  },
+  // Together these also cap a log at four photos.
+  (t) => [
+    uniqueIndex('log_photos_position').on(t.logId, t.position),
+    check('log_photos_position_range', sql`${t.position} between 0 and 3`),
+    check('log_photos_size', sql`${t.width} > 0 and ${t.height} > 0`),
+  ],
+);
+
+// Counted from the logs; see modules/logs/scores.service.ts. No row means no rating yet.
+const statColumns = () => ({
+  raters: integer('raters').notNull(),
+  average: doublePrecision('average').notNull(),
+  score: doublePrecision('score').notNull(),
+  updatedAt: updatedAt(),
+});
+
+export const dishStats = pgTable(
+  'dish_stats',
+  {
+    dishId: uuid('dish_id')
+      .primaryKey()
+      .references(() => dishes.id, { onDelete: 'cascade' }),
+    ...statColumns(),
+  },
+  (t) => [check('dish_stats_values', sql`${t.raters} > 0 and ${t.average} between 1 and 10`)],
+);
+
+export const placeStats = pgTable(
+  'place_stats',
+  {
+    placeId: uuid('place_id')
+      .primaryKey()
+      .references(() => places.id, { onDelete: 'cascade' }),
+    ...statColumns(),
+  },
+  (t) => [check('place_stats_values', sql`${t.raters} > 0 and ${t.average} between 1 and 10`)],
+);
+
+export const reports = pgTable(
+  'reports',
+  {
+    id: id(),
+    reporterId: uuid('reporter_id').references(() => users.id, { onDelete: 'set null' }),
+    targetType: text('target_type', { enum: ['log', 'photo', 'place', 'user'] }).notNull(),
+    // No foreign key: it points into one of four tables, and may outlive what it points at.
+    targetId: uuid('target_id').notNull(),
+    reason: text('reason', {
+      enum: ['spam', 'offensive', 'false_info', 'not_own_photo', 'other'],
+    }).notNull(),
+    note: text('note'),
+    status: text('status', { enum: ['open', 'dismissed', 'actioned'] }).notNull().default('open'),
+    resolvedBy: uuid('resolved_by').references(() => users.id, { onDelete: 'set null' }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    uniqueIndex('reports_one_open')
+      .on(t.reporterId, t.targetType, t.targetId)
+      .where(sql`status = 'open'`),
+    check('reports_target_type', sql`${t.targetType} in ('log', 'photo', 'place', 'user')`),
+    check(
+      'reports_reason',
+      sql`${t.reason} in ('spam', 'offensive', 'false_info', 'not_own_photo', 'other')`,
+    ),
+    check('reports_note_length', sql`char_length(${t.note}) <= 500`),
+    check('reports_status', sql`${t.status} in ('open', 'dismissed', 'actioned')`),
   ],
 );

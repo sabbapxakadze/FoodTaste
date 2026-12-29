@@ -1,4 +1,5 @@
 import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 
@@ -15,9 +16,12 @@ const envSchema = z.object({
   // Sign-in with Google is offered only when both are set.
   GOOGLE_CLIENT_ID: z.string().optional(),
   GOOGLE_CLIENT_SECRET: z.string().optional(),
+  // Where uploaded photos are kept on disk. A relative path starts at the repository root.
+  PHOTOS_DIR: z.string().min(1).optional(),
 });
 
-export type Config = z.infer<typeof envSchema>;
+// PHOTOS_DIR is always filled in by loadConfig.
+export type Config = z.infer<typeof envSchema> & { PHOTOS_DIR: string };
 
 export const CONFIG = Symbol('CONFIG');
 
@@ -25,5 +29,7 @@ export function loadConfig(): Config {
   // The repository's .env. Variables already set in the environment win.
   const envFile = fileURLToPath(new URL('../../../../.env', import.meta.url));
   if (existsSync(envFile)) process.loadEnvFile(envFile);
-  return envSchema.parse(process.env);
+  const env = envSchema.parse(process.env);
+  const root = fileURLToPath(new URL('../../../../', import.meta.url));
+  return { ...env, PHOTOS_DIR: resolve(root, env.PHOTOS_DIR ?? '.data/photos') };
 }

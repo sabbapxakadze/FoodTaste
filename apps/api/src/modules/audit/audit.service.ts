@@ -24,7 +24,14 @@ export type AuditAction =
   | 'privacy_changed'
   | 'place_added'
   | 'branch_added'
-  | 'dish_added';
+  | 'dish_added'
+  | 'log_added'
+  | 'report_created'
+  | 'report_dismissed'
+  | 'log_hidden'
+  | 'log_unhidden'
+  | 'photo_hidden'
+  | 'access_refused';
 
 export interface AuditEvent {
   action: AuditAction;

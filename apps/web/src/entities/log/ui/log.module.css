@@ -1,0 +1,56 @@
+.ratings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.rating {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-sm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.rating:has(input:checked) {
+  border-color: var(--color-accent);
+  font-weight: bold;
+}
+
+.score {
+  font-size: var(--font-size-lg);
+  font-weight: bold;
+}
+
+/* Plain text, with the line breaks the author typed. */
+.review {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.photos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.photo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  max-width: 100%;
+}
+
+.image {
+  width: calc(var(--space-xl) * 4);
+  height: calc(var(--space-xl) * 4);
+  border-radius: var(--radius-md);
+  object-fit: cover;
+}

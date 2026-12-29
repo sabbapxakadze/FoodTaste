@@ -24,7 +24,7 @@ Sources, read 2026-12-29 (partly, for the longer pages): OWASP cheat sheets for 
 - At most 3 registration or reset emails per address per hour.
 - Refresh has no limit yet: its tokens are 256 random bits.
 - A forwarded client address (`X-Forwarded-For`) is not trusted: the Next.js forwarding passes the client's own value on. Until hosting is chosen, everyone behind the web server shares one per-IP limit. Before launch, set up the real client address for the host and test that it cannot be faked.
-- Request bodies have a size limit.
+- Request bodies have a size limit: 32 kB of JSON everywhere, 8 MB on the photo upload only, which is read after the sign-in and ownership checks.
 
 ## Tokens and sessions
 
@@ -45,7 +45,7 @@ Sources, read 2026-12-29 (partly, for the longer pages): OWASP cheat sheets for 
 
 ## Recording events
 
-Stored in `audit_events` with time, user id, IP, result and reason: registration, verification, sign-in success and failure, sign-out, reset and change of password or email, refresh reuse, provider link, profile privacy change, account deletion, refused access, rate limit hits. Missing, expired or forged access tokens appear only in the request log, so that strangers cannot fill the table.
+Stored in `audit_events` with time, user id, IP, result and reason: registration, verification, sign-in success and failure, sign-out, reset and change of password or email, refresh reuse, provider link, profile privacy change, account deletion, refused access, rate limit hits, new logs and reports, and every moderator action. Missing, expired or forged access tokens appear only in the request log, so that strangers cannot fill the table.
 
 - In local development only, emails (with their links) are printed in the terminal. The API refuses to start that way in production or on a public address.
 - Never logged or stored in logs: passwords, any token, cookies, `Authorization` headers, secrets, connection strings, full email addresses.
@@ -70,6 +70,16 @@ Stored in `audit_events` with time, user id, IP, result and reason: registration
 - Hidden and merged entries are never served.
 - "Nearby" sends a position that is not stored or logged by the app. Check that the chosen host's access logs do not keep it.
 - Map tiles are the only other origin the pages may load from.
+
+## Logs, photos and reports
+
+- Only the author changes or deletes a log or its photos. Someone else's answers "not found".
+- Public reads leave out hidden logs, private and suspended people's logs, and hidden or merged places, branches and dishes. A private person's ratings still count in averages, and their profile still shows with the number of logs. The reason for hiding is shown only to the author.
+- Uploads: only JPEG, PNG and WebP, judged by the bytes (the image library is allowed no other format), at most 8 MB and 50 million pixels. Every photo is re-made as WebP at most 1600 px wide or high, with no metadata, so no location. The file name is random and never built from input.
+- A photo of a public log is served to anyone, cached for 5 minutes. Any other needs a signature in the address (HMAC with a key derived from `AUTH_SECRET`, valid 10 minutes, one photo), given only to the author, and is never cached. Whoever gets such an address can use it until it expires.
+- Daily limits per person: 50 logs, 100 upload attempts, 20 reports.
+- Only visible things can be reported.
+- Moderator and admin routes read the role from the database on every request; refusals are recorded. Every moderator action is recorded. A hidden photo is deleted for good.
 
 ## Secrets and dependencies
 

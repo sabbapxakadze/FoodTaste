@@ -1,6 +1,6 @@
 import styles from './ui.module.css';
 
-export { useErrorText } from './errorText';
+export { useErrorText, useFieldErrorText } from './errorText';
 export { Checkbox, SubmitButton, TextArea, TextField } from './fields';
 export { FormAlert } from './FormAlert';
 export { MapView, type Point } from './MapView';

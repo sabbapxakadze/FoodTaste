@@ -10,9 +10,9 @@ pages/         stays empty, stops Next.js from reading src/pages
 src/           FSD layers: app > pages > widgets > features > entities > shared
   app/         root layout, fonts, global CSS
   pages/       one slice per screen, its forms included
-  widgets/     header, footer (OpenStreetMap credit), search-form
-  features/    switch-language, pick-location, confirm-similar
-  entities/    session (useSession, SignedInOnly), place (list item)
+  widgets/     header, footer (OpenStreetMap credit), search-form, log-feed (logs, load more)
+  features/    switch-language, pick-location, confirm-similar, report
+  entities/    session (useSession, SignedInOnly), place (list item), log (card, form fields, photos)
   shared/config  languages, script policy, map tiles, site address (WEB_URL)
   shared/i18n    Link, request setup, messages/{ka,en}.json
   shared/api     the browser client; server.ts for Server Components
@@ -24,6 +24,8 @@ src/           FSD layers: app > pages > widgets > features > entities > shared
 - Call the API through `@foodtaste/api-client`.
 - Public pages fetch in Server Components (`shared/api/server`) so search engines can read them; unknown things call `notFound()`. No `loading.tsx` above them: it would turn a 404 into a 200.
 - Public pages set canonical and language links with `publicMetadata`.
+- After a change, call `router.refresh()`, so that no page kept in the browser shows old data.
+- Photo uploads pass through the `/api` rewrite, which keeps at most 10 MB of a body. Raise `experimental.proxyClientMaxBodySize` before allowing larger files.
 - A new top-level folder in `app/[locale]` wins over `[country]`, so it can never be a country code.
 - Map tiles: follow https://operations.osmfoundation.org/policies/tiles/ (visible credit, Referer, no prefetching, no automated tile loading in tests).
 - A person's position is asked only after a button press and is never stored or logged.
