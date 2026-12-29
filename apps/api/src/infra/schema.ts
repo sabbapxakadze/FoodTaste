@@ -4,11 +4,15 @@ import { sql } from 'drizzle-orm';
 import {
   boolean,
   check,
+  doublePrecision,
   index,
   inet,
   integer,
   jsonb,
+  numeric,
   pgTable,
+  primaryKey,
+  type AnyPgColumn,
   text,
   timestamp,
   uniqueIndex,
@@ -143,3 +147,137 @@ export const rateLimits = pgTable('rate_limits', {
   windowStartedAt: time('window_started_at').notNull(),
   blockedUntil: time('blocked_until'),
 });
+
+// Where
+
+export const countries = pgTable(
+  'countries',
+  {
+    id: id(),
+    code: text('code').notNull().unique(),
+    nameKa: text('name_ka').notNull(),
+    nameEn: text('name_en').notNull(),
+    currency: text('currency').notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [check('countries_code', sql`${t.code} ~ '^[a-z]{2}$'`)],
+);
+
+export const cities = pgTable(
+  'cities',
+  {
+    id: id(),
+    countryId: uuid('country_id')
+      .notNull()
+      .references(() => countries.id),
+    slug: text('slug').notNull(),
+    nameKa: text('name_ka').notNull(),
+    nameEn: text('name_en').notNull(),
+    timeZone: text('time_zone').notNull(),
+    lat: doublePrecision('lat').notNull(),
+    lng: doublePrecision('lng').notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex('cities_country_slug').on(t.countryId, t.slug)],
+);
+
+// Places. Names and locations here are OpenStreetMap-derived: see docs/adr/0007.
+
+const status = () =>
+  text('status', { enum: ['active', 'closed', 'merged', 'hidden'] }).notNull().default('active');
+const addedBy = () => uuid('created_by').references(() => users.id, { onDelete: 'set null' });
+
+export const places = pgTable(
+  'places',
+  {
+    id: id(),
+    slug: text('slug').notNull().unique(),
+    nameKa: text('name_ka'),
+    nameEn: text('name_en'),
+    category: text('category', { enum: ['restaurant', 'cafe', 'fast_food'] }).notNull(),
+    status: status(),
+    mergedIntoId: uuid('merged_into_id').references((): AnyPgColumn => places.id),
+    createdBy: addedBy(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    check('places_name', sql`${t.nameKa} is not null or ${t.nameEn} is not null`),
+    check('places_category', sql`${t.category} in ('restaurant', 'cafe', 'fast_food')`),
+    check('places_status', sql`${t.status} in ('active', 'closed', 'merged', 'hidden')`),
+  ],
+);
+
+export const branches = pgTable(
+  'branches',
+  {
+    id: id(),
+    placeId: uuid('place_id')
+      .notNull()
+      .references(() => places.id, { onDelete: 'cascade' }),
+    cityId: uuid('city_id')
+      .notNull()
+      .references(() => cities.id),
+    addressKa: text('address_ka'),
+    addressEn: text('address_en'),
+    lat: doublePrecision('lat').notNull(),
+    lng: doublePrecision('lng').notNull(),
+    status: status(),
+    // "node/123". Lets an import skip what it has already brought in.
+    osmId: text('osm_id').unique(),
+    createdBy: addedBy(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index('branches_city_id').on(t.cityId),
+    index('branches_place_id').on(t.placeId),
+    check('branches_position', sql`${t.lat} between -90 and 90 and ${t.lng} between -180 and 180`),
+    check('branches_status', sql`${t.status} in ('active', 'closed', 'merged', 'hidden')`),
+  ],
+);
+
+export const dishes = pgTable(
+  'dishes',
+  {
+    id: id(),
+    placeId: uuid('place_id')
+      .notNull()
+      .references(() => places.id, { onDelete: 'cascade' }),
+    slug: text('slug').notNull(),
+    nameKa: text('name_ka'),
+    nameEn: text('name_en'),
+    category: text('category', { enum: ['food', 'drink', 'dessert'] }).notNull(),
+    status: status(),
+    mergedIntoId: uuid('merged_into_id').references((): AnyPgColumn => dishes.id),
+    createdBy: addedBy(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    uniqueIndex('dishes_place_slug').on(t.placeId, t.slug),
+    check('dishes_name', sql`${t.nameKa} is not null or ${t.nameEn} is not null`),
+    check('dishes_category', sql`${t.category} in ('food', 'drink', 'dessert')`),
+    check('dishes_status', sql`${t.status} in ('active', 'closed', 'merged', 'hidden')`),
+  ],
+);
+
+/** Which branch serves which dish, with the latest reported price in the country's currency. */
+export const branchDishes = pgTable(
+  'branch_dishes',
+  {
+    branchId: uuid('branch_id')
+      .notNull()
+      .references(() => branches.id, { onDelete: 'cascade' }),
+    dishId: uuid('dish_id')
+      .notNull()
+      .references(() => dishes.id, { onDelete: 'cascade' }),
+    lastPrice: numeric('last_price', { precision: 10, scale: 2 }),
+    lastPriceAt: time('last_price_at'),
+  },
+  (t) => [
+    primaryKey({ columns: [t.branchId, t.dishId] }),
+    index('branch_dishes_dish_id').on(t.dishId),
+    check('branch_dishes_price', sql`${t.lastPrice} > 0`),
+  ],
+);

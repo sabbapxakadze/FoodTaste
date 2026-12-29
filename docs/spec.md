@@ -163,4 +163,3 @@ Ordering or delivery, reservations, private messages, home recipes, paid feature
 | Final name | Phase 5 |
 | Is 16 the right minimum age? (lawyer to confirm) | Phase 8 |
 | Your responsibility for what users post (ask the lawyer) | Phase 8 |
-| Does the OpenStreetMap license require publishing our places data? | Phase 3 |

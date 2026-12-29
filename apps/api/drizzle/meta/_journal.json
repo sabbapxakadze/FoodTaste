@@ -22,6 +22,20 @@
       "when": 1798551978185,
       "tag": "0002_google_signup",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798553299276,
+      "tag": "0003_places",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798553301019,
+      "tag": "0004_seed_kutaisi",
+      "breakpoints": true
     }
   ]
 }

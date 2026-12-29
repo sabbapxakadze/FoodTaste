@@ -17,5 +17,6 @@ pnpm dev                                                        # web :3000, API
 |---|---|
 | `pnpm test` | all tests; API tests use a separate `foodtaste_test` database |
 | `pnpm --filter @foodtaste/api db:generate` | write a migration after changing the schema |
+| `pnpm import:osm` | bring Kutaisi places in from OpenStreetMap (adds only what is new) |
 | `pnpm typecheck` | type check everything |
 | `pnpm build` | production build |
