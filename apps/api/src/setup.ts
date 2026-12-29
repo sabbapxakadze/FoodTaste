@@ -9,6 +9,9 @@ export const appOptions = { bodyParser: false } satisfies NestApplicationOptions
 
 /** Settings shared by the real server and the tests. */
 export function setupApp(app: NestExpressApplication) {
+  // X-Forwarded-For is not believed: anyone can write it, and the web server passes it on.
+  // Choosing what to trust is part of choosing the host (docs/security.md).
+  app.set('trust proxy', false);
   app.use(requestContext);
   // The API only returns data, so it allows nothing to be loaded or framed.
   app.use(

@@ -1,0 +1,42 @@
+import { Injectable } from '@nestjs/common';
+import type { Executor } from '../../infra/database.js';
+import { RateLimitService } from '../rate-limit/rate-limit.service.js';
+import { AuditRepository } from './audit.repository.js';
+
+export type AuditAction =
+  | 'registration_requested'
+  | 'registration_completed'
+  | 'registration_failed'
+  | 'breach_check_unavailable'
+  | 'rate_limited';
+
+export interface AuditEvent {
+  action: AuditAction;
+  success: boolean;
+  reason?: string;
+  actorId?: string;
+  ip?: string;
+}
+
+const IP_KEPT_DAYS = 90;
+const ONCE_A_DAY = { name: 'remove-old-ips', max: 1, windowSeconds: 24 * 60 * 60 };
+
+@Injectable()
+export class AuditService {
+  constructor(
+    private readonly repository: AuditRepository,
+    private readonly limits: RateLimitService,
+  ) {}
+
+  /** Pass the transaction when the event belongs to a change, so both are saved or neither. */
+  async record(event: AuditEvent, executor?: Executor) {
+    await this.repository.add(event, executor);
+  }
+
+  /** There is no scheduler, so this is called from ordinary requests and runs once a day. */
+  async removeOldIps() {
+    if (await this.limits.allow(ONCE_A_DAY, 'all')) {
+      await this.repository.removeIpsOlderThan(IP_KEPT_DAYS);
+    }
+  }
+}

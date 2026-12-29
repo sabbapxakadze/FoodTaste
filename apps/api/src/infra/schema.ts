@@ -92,12 +92,14 @@ export const sessions = pgTable(
   (t) => [index('sessions_user_id').on(t.userId), index('sessions_family_id').on(t.familyId)],
 );
 
-// Single-use links sent by email.
+// Single-use links sent by email. A registration link has no user yet, only the address.
 export const authTokens = pgTable(
   'auth_tokens',
   {
     id: id(),
-    userId: userId(),
+    userId: uuid('user_id').references(() => users.id, { onDelete: 'cascade' }),
+    email: text('email'),
+    locale: text('locale', { enum: ['ka', 'en'] }),
     purpose: text('purpose', { enum: ['verify_email', 'reset_password'] }).notNull(),
     tokenHash: text('token_hash').notNull().unique(),
     expiresAt: time('expires_at').notNull(),
@@ -106,7 +108,9 @@ export const authTokens = pgTable(
   },
   (t) => [
     index('auth_tokens_user_id').on(t.userId),
+    index('auth_tokens_email').on(t.email),
     check('auth_tokens_purpose', sql`${t.purpose} in ('verify_email', 'reset_password')`),
+    check('auth_tokens_owner', sql`${t.userId} is not null or ${t.email} is not null`),
   ],
 );
 

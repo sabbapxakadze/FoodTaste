@@ -11,7 +11,7 @@ Every table (except counters): `id` (UUID v7), `created_at`; editable ones also 
 | `users` | email, email_verified_at?, username, display_name, password_hash?, bio, locale, is_private, role, age_confirmed_at, suspended_at? | email and username unique, stored lowercase. `avatar_key` and `home_city_id` arrive with photos and cities |
 | `auth_identities` | user_id, provider, provider_user_id | unique (provider, provider_user_id) |
 | `sessions` | user_id, family_id, token_hash, expires_at, rotated_at?, revoked_at? | only the hash is stored |
-| `auth_tokens` | user_id, purpose, token_hash, expires_at, used_at? | verify email, reset password |
+| `auth_tokens` | user_id?, email?, locale?, purpose, token_hash, expires_at, used_at? | verify email, reset password. A registration link has an email and no user yet |
 | `user_favourites` | user_id, dish_id, position | at most 4; added with dishes |
 | `rate_limits` | key, hits, window_started_at, blocked_until? | attempt counters; the key is its id |
 

@@ -7,6 +7,9 @@ const envSchema = z.object({
   PORT: z.coerce.number().int().default(3001),
   // Only this computer by default. A host that needs outside connections sets 0.0.0.0.
   HOST: z.string().default('127.0.0.1'),
+  NODE_ENV: z.string().default('development'),
+  // The web app's address, used in email links.
+  WEB_URL: z.url().default('http://localhost:3000'),
 });
 
 export type Config = z.infer<typeof envSchema>;

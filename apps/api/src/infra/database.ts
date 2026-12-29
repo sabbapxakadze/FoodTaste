@@ -5,6 +5,8 @@ import { CONFIG, loadConfig, type Config } from './config.js';
 
 export const DATABASE = Symbol('DATABASE');
 export type Database = NodePgDatabase;
+/** The database itself or an open transaction. */
+export type Executor = Database | Parameters<Parameters<Database['transaction']>[0]>[0];
 
 const POOL = Symbol('POOL');
 

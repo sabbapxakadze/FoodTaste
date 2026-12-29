@@ -15,13 +15,13 @@ Sources, read 2026-12-29 (partly, for the longer pages): OWASP cheat sheets for 
 
 - Sign-in: one message for wrong email, wrong password, unverified and suspended, with similar timing.
 - Registration and reset always answer "check your email". An existing owner gets an email saying so.
-- An account cannot sign in until its email is verified.
+- Registration asks for the email only. Password, username and name are chosen after opening the link, so no account exists before its email is proven, and nobody can set a password for someone else's address.
 
 ## Limits (counted in the database)
 
 - Failed sign-ins per account: growing delay, never a permanent lock. Reset still works.
 - Per IP: sign-in, registration, reset, verification emails, refresh.
-- The API trusts a forwarded client address only from our own proxy.
+- A forwarded client address (`X-Forwarded-For`) is not trusted: the Next.js forwarding passes the client's own value on. Until hosting is chosen, everyone behind the web server shares one per-IP limit. Before launch, set up the real client address for the host and test that it cannot be faked.
 - Request bodies have a size limit.
 
 ## Tokens and sessions
@@ -37,12 +37,13 @@ Sources, read 2026-12-29 (partly, for the longer pages): OWASP cheat sheets for 
 
 - Authorization code with PKCE, `state` and `nonce`. Verify the ID token's signature, issuer, audience and expiry. Require a verified email.
 - Only listed redirect addresses.
-- Google's email matching an unverified account: remove that password and its sessions, then link.
+- Google's email matching an account: link it. Every account's email is already proven.
 
 ## Recording events
 
 Stored in `audit_events` with time, user id, IP, result and reason: registration, verification, sign-in success and failure, sign-out, reset and change of password or email, refresh reuse, provider link, profile privacy change, account deletion, refused access, rate limit hits.
 
+- In local development only, emails (with their links) are printed in the terminal. The API refuses to start that way in production or on a public address.
 - Never logged or stored in logs: passwords, any token, cookies, `Authorization` headers, secrets, connection strings, full email addresses.
 - User text is cleaned of line breaks before logging.
 - IP addresses are deleted after 90 days.

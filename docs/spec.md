@@ -62,8 +62,8 @@ Only the branch and the rating are required. A user can edit or delete their own
 ### Account
 - Sign in with email or Google (Apple added with iOS).
 - Minimum age 16, confirmed at registration.
-- The username is chosen at sign-up and cannot be changed.
-- An email account works after its address is verified.
+- Email sign-up: enter the email, open the link sent to it, then choose password, username and name.
+- The username cannot be changed.
 - Public profile by default. A private profile shows logs only to approved followers.
 - Choose language, delete the account.
 
