@@ -33,6 +33,9 @@ const webPolicies = layers.map((layer, index) => {
 export default defineConfig([
   globalIgnores([
     '**/dist/**',
+    // Installed design skill and its scratch files, not our code.
+    '.claude/**',
+    '**/.impeccable/**',
     '**/.next/**',
     '**/coverage/**',
     '**/playwright-report/**',

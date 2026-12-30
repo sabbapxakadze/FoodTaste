@@ -16,6 +16,9 @@ export function Header() {
       <Link className={styles.brand} href="/">
         FoodTaste
       </Link>
+      <Link className={styles.rate} href="/search">
+        {t('rate')}
+      </Link>
       <div className={styles.side}>
         <nav className={styles.nav} aria-label={t('menu')}>
           <Link className={styles.link} href="/search">

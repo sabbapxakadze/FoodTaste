@@ -13,8 +13,11 @@ import own from './log.module.css';
 export function LogCard({
   log,
   report,
+  onDishPage,
 }: {
   log: Log;
+  /** The dish page already names the dish and the place. */
+  onDishPage?: boolean;
   /** The report control for the log itself or one of its photos. */
   report?: (type: 'log' | 'photo', id: string) => ReactNode;
 }) {
@@ -23,7 +26,7 @@ export function LogCard({
   const place = `/${log.countryCode}/${log.citySlug}/${log.place.slug}`;
 
   return (
-    <article className={styles.stack}>
+    <article className={onDishPage ? own.compact : styles.stack}>
       {log.hiddenReason !== null && (
         <p className={styles.alert}>{t('hidden', { reason: log.hiddenReason })}</p>
       )}
@@ -33,19 +36,21 @@ export function LogCard({
           {log.author.displayName}
         </Link>
       </p>
-      <p>
-        <Link className={styles.link} href={place}>
-          <Name of={log.place} />
-        </Link>
-        {', '}
-        {log.dish ? (
-          <Link className={styles.link} href={`${place}/${log.dish.slug}`}>
-            <Name of={log.dish} />
+      {!onDishPage && (
+        <p>
+          <Link className={styles.link} href={place}>
+            <Name of={log.place} />
           </Link>
-        ) : (
-          t('wholePlace')
-        )}
-      </p>
+          {', '}
+          {log.dish ? (
+            <Link className={styles.link} href={`${place}/${log.dish.slug}`}>
+              <Name of={log.dish} />
+            </Link>
+          ) : (
+            t('wholePlace')
+          )}
+        </p>
+      )}
       <p className={styles.hint}>
         <Link className={styles.link} href={`/logs/${log.id}`}>
           {t('visited', { date: formatDate(log.visitedOn, locale) })}

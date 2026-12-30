@@ -20,3 +20,7 @@ pnpm dev                                                        # web :3000, API
 | `pnpm import:osm` | bring Kutaisi places in from OpenStreetMap (adds only what is new) |
 | `pnpm typecheck` | type check everything |
 | `pnpm build` | production build |
+
+## Demo data
+
+`pnpm seed:demo` adds made-up ratings and drawn photos to the dish `civiki` at `bravo`; `pnpm seed:demo remove` takes them out. Local database only. Stop `pnpm dev` first: the command rebuilds the API.

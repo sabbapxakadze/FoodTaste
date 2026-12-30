@@ -1,1 +1,1 @@
-export { color, fontSize, radius, space } from './semantic.js';
+export { color, darkColor, duration, easing, fontSize, radius, space } from './semantic.js';

@@ -26,3 +26,7 @@ Thumbs.db
 
 # files people upload, kept locally until there is photo storage
 .data/
+
+# design tool scratch files
+.impeccable/mocks/
+.impeccable/review/

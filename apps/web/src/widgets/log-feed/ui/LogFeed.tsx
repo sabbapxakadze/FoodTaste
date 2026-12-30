@@ -7,6 +7,7 @@ import { api, ApiError, type ApiErrorCode } from '../../../shared/api';
 import { Link } from '../../../shared/i18n';
 import { styles, useErrorText } from '../../../shared/ui';
 import { LogEntry } from './LogEntry';
+import own from './LogFeed.module.css';
 
 /** Where the next logs come from. */
 export type LogSource =
@@ -39,6 +40,7 @@ export function LogFeed({
   empty: string;
 }) {
   const t = useTranslations('LogFeed');
+  const onDishPage = source.type === 'dish';
   const errorText = useErrorText();
   // Only the later pages are kept here, so that a refreshed first page is shown as it arrives.
   const [later, setLater] = useState<LogList>();
@@ -71,10 +73,10 @@ export function LogFeed({
 
   return (
     <>
-      <ul className={styles.list}>
+      <ul className={onDishPage ? own.cards : styles.list}>
         {logs.map((log) => (
-          <li key={log.id} className={styles.item}>
-            <LogEntry log={log} />
+          <li key={log.id} className={onDishPage ? own.card : styles.item}>
+            <LogEntry log={log} onDishPage={onDishPage} />
           </li>
         ))}
       </ul>

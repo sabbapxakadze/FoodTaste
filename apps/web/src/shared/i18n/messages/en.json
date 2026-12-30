@@ -15,7 +15,8 @@
     "search": "Search",
     "nearby": "Nearby",
     "addPlace": "Add a place",
-    "diary": "Diary"
+    "diary": "Diary",
+    "rate": "Rate a dish"
   },
   "Titles": {
     "login": "Sign in",
@@ -336,10 +337,14 @@
     "description": "Price of {dish} at {place} in {city}.",
     "latestPrice": "Latest price",
     "unavailable": "This dish is no longer available.",
-    "score": "Score:",
-    "rate": "Rate this",
+    "rate": "Rate this dish",
     "reviews": "Reviews",
-    "noReviews": "No reviews of this dish yet."
+    "noReviews": "No reviews of this dish yet.",
+    "atPlace": "at",
+    "outOf": "out of 10, from {count, plural, one {# rating} other {# ratings}}",
+    "tooFew": "{count, plural, =0 {No ratings yet} one {# rating, too few for a score} other {# ratings, too few for a score}}",
+    "noPhoto": "No photo yet. Add yours when you rate it.",
+    "photoBy": "Photo by {name}"
   },
   "Search": {
     "title": "Search",

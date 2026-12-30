@@ -11,7 +11,8 @@
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "import:osm": "nest build && node dist/import/osm.js"
+    "import:osm": "nest build && node dist/import/osm.js",
+    "seed:demo": "nest build && node dist/demo/seed.js"
   },
   "dependencies": {
     "@foodtaste/contracts": "workspace:*",

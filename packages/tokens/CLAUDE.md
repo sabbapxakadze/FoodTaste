@@ -1,6 +1,6 @@
 # packages/tokens
 
-Plain starter design tokens, one source for web and mobile. The real visual design is phase 5.
+Design tokens, one source for web and mobile, with a light (`color`) and a dark (`darkColor`) theme.
 
 ```
 src/primitives.ts  raw values, private to this package

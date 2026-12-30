@@ -47,9 +47,10 @@
   padding: var(--space-sm);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
-  background: var(--color-background);
+  background: var(--color-surface);
   color: var(--color-text);
   font: inherit;
+  transition: border-color var(--duration-quick) var(--easing-out);
 }
 
 .input[aria-invalid='true'] {
@@ -72,12 +73,24 @@
   text-align: center;
   text-decoration: none;
   cursor: pointer;
+  transition:
+    filter var(--duration-quick) var(--easing-out),
+    border-color var(--duration-quick) var(--easing-out),
+    transform var(--duration-quick) var(--easing-out);
+}
+
+.button:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.button:active:not(:disabled) {
+  transform: scale(0.98);
 }
 
 .secondary {
   composes: button;
   border-color: var(--color-border);
-  background: var(--color-background);
+  background: var(--color-surface);
   color: var(--color-text);
 }
 
@@ -181,4 +194,16 @@
   border-radius: var(--radius-sm);
   color: var(--color-danger);
   font-size: var(--font-size-sm);
+}
+
+.quiet {
+  padding: var(--space-xs) 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
 }

@@ -14,7 +14,8 @@
     "test": "pnpm build:packages && pnpm -r test",
     "lint": "pnpm build:packages && eslint .",
     "db:migrate": "pnpm --filter @foodtaste/api db:migrate",
-    "import:osm": "pnpm build:packages && pnpm --filter @foodtaste/api import:osm"
+    "import:osm": "pnpm build:packages && pnpm --filter @foodtaste/api import:osm",
+    "seed:demo": "pnpm --filter @foodtaste/api seed:demo"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

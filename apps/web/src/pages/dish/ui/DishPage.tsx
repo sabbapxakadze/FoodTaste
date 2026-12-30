@@ -1,12 +1,13 @@
-import { getLocale, getTranslations } from 'next-intl/server';
-import { ScoreText } from '../../../entities/log';
+import { getFormatter, getLocale, getTranslations } from 'next-intl/server';
 import { getDish, getPlaceInCity, orNotFound, serverApi } from '../../../shared/api/server';
 import { Link } from '../../../shared/i18n';
 import { formatDate, formatPrice } from '../../../shared/lib';
 import { localAddress, localName } from '../../../shared/lib/names';
 import { publicMetadata } from '../../../shared/metadata';
-import { Name, Page, styles } from '../../../shared/ui';
+import { api } from '../../../shared/api';
+import { Name, styles } from '../../../shared/ui';
 import { LogFeed } from '../../../widgets/log-feed';
+import own from './DishPage.module.css';
 
 interface Props {
   params: Promise<{ country: string; city: string; place: string; dish: string }>;
@@ -72,48 +73,98 @@ export async function DishPage(props: Props) {
     orNotFound(serverApi.getDishLogs(place.slug, dish.slug, cursor)),
   ]);
 
+  const format = await getFormatter();
+  const score = scores.dishes.find((entry) => entry.slug === dish.slug)?.score;
+  const lead = logs.data.find((log) => log.photos.length > 0);
+  const photo = lead?.photos[0];
+  const name = localName(dish, locale);
+  // The other language under the name, when the dish has both.
+  const other = localName(dish, locale === 'ka' ? 'en' : 'ka');
+
   return (
-    <Page title={localName(dish, locale).text}>
-      <p className={styles.hint}>
-        {tPlace(`dishCategory.${dish.category}`)}
-        {', '}
-        <Link className={styles.link} href={`/${city.countryCode}/${city.slug}/${place.slug}`}>
-          <Name of={place} />
-        </Link>
-      </p>
-      {dish.status === 'closed' && <p className={styles.alert}>{t('unavailable')}</p>}
-      <p>
-        {t('score')} <ScoreText score={scores.dishes.find((d) => d.slug === dish.slug)?.score} />
-      </p>
-      <Link className={styles.button} href={`/log/new?place=${place.slug}&dish=${dish.slug}`}>
-        {t('rate')}
-      </Link>
-
-      <section className={styles.section}>
-        <h2 className={styles.heading}>{t('latestPrice')}</h2>
-        <p>{price(dish.lastPrice, dish.lastPriceAt)}</p>
-        {branches.length > 1 && (
-          <ul className={styles.list}>
-            {branches.map((branch) => {
-              const address = localAddress(branch, locale);
-              return (
-                <li key={branch.id} className={styles.item}>
-                  <span lang={address.text ? address.lang : undefined}>
-                    {address.text || tPlace('noAddress')}
-                  </span>
-                  {branch.status === 'closed' && (
-                    <span className={styles.badge}>{tPlaces('closed')}</span>
-                  )}
-                  <span>{price(branch.lastPrice, branch.lastPriceAt)}</span>
-                </li>
-              );
-            })}
-          </ul>
+    <main className={own.page}>
+      <div className={own.hero}>
+        {photo && lead ? (
+          <img
+            className={own.photo}
+            src={api.photoUrl(photo.url)}
+            width={photo.width}
+            height={photo.height}
+            alt={t('photoBy', { name: lead.author.displayName })}
+          />
+        ) : (
+          <p className={own.noPhoto}>{t('noPhoto')}</p>
         )}
-      </section>
+      </div>
 
-      <section className={styles.section}>
-        <h2 className={styles.heading}>{t('reviews')}</h2>
+      <div className={own.head}>
+        <div>
+          <h1 className={own.name} lang={name.lang}>
+            {name.text}
+          </h1>
+          {other.text !== name.text && (
+            <p className={own.other} lang={other.lang}>
+              {other.text}
+            </p>
+          )}
+          <p className={own.where}>
+            {tPlace(`dishCategory.${dish.category}`)} {t('atPlace')}{' '}
+            <Link className={styles.link} href={`/${city.countryCode}/${city.slug}/${place.slug}`}>
+              <Name of={place} />
+            </Link>
+            , <Name of={city} />
+          </p>
+        </div>
+        <p className={own.score}>
+          {score && score.average !== null ? (
+            <>
+              <strong className={own.number}>
+                {format.number(score.average, {
+                  minimumFractionDigits: 1,
+                  maximumFractionDigits: 1,
+                })}
+              </strong>
+              <span className={own.count}>{t('outOf', { count: score.raters })}</span>
+            </>
+          ) : (
+            <span className={own.count}>{t('tooFew', { count: score?.raters ?? 0 })}</span>
+          )}
+        </p>
+      </div>
+
+      {dish.status === 'closed' && <p className={styles.alert}>{t('unavailable')}</p>}
+
+      <div className={own.facts}>
+        <p className={own.fact}>
+          <span className={own.label}>{t('latestPrice')}</span>
+          <span className={own.value}>{price(dish.lastPrice, dish.lastPriceAt)}</span>
+        </p>
+        <Link className={own.rate} href={`/log/new?place=${place.slug}&dish=${dish.slug}`}>
+          {t('rate')}
+        </Link>
+      </div>
+
+      {branches.length > 1 && (
+        <ul className={styles.list}>
+          {branches.map((branch) => {
+            const address = localAddress(branch, locale);
+            return (
+              <li key={branch.id} className={styles.item}>
+                <span lang={address.text ? address.lang : undefined}>
+                  {address.text || tPlace('noAddress')}
+                </span>
+                {branch.status === 'closed' && (
+                  <span className={styles.badge}>{tPlaces('closed')}</span>
+                )}
+                <span>{price(branch.lastPrice, branch.lastPriceAt)}</span>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      <section className={own.reviews}>
+        <h2 className={own.heading}>{t('reviews')}</h2>
         <LogFeed
           key={`${place.slug} ${dish.slug} ${cursor ?? ''}`}
           first={logs}
@@ -122,6 +173,6 @@ export async function DishPage(props: Props) {
           empty={t('noReviews')}
         />
       </section>
-    </Page>
+    </main>
   );
 }

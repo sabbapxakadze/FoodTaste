@@ -18,10 +18,12 @@ interface Props {
   target: string;
   /** Whose content it is, so that nobody is offered to report their own. */
   owner?: string;
+  /** A text link instead of a button, for lists where it must not compete with the content. */
+  quiet?: boolean;
 }
 
 /** For signed-in people. A button first, the form once it is pressed. */
-export function ReportButton({ type, target, owner }: Props) {
+export function ReportButton({ type, target, owner, quiet }: Props) {
   const t = useTranslations('Report');
   const session = useSession();
   const [state, setState] = useState<'closed' | 'open' | 'sent'>('closed');
@@ -37,7 +39,11 @@ export function ReportButton({ type, target, owner }: Props) {
   }
   if (state === 'closed') {
     return (
-      <button type="button" className={styles.secondary} onClick={() => setState('open')}>
+      <button
+        type="button"
+        className={quiet ? styles.quiet : styles.secondary}
+        onClick={() => setState('open')}
+      >
         {t(`open.${type}`)}
       </button>
     );
