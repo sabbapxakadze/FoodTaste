@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { PlaceScores, Score } from '@foodtaste/contracts';
+import type { DishRatingSummary, PlaceScores, Score } from '@foodtaste/contracts';
 import type { Executor } from '../../infra/database.js';
 import { LogsRepository } from './logs.repository.js';
 import { ScoresRepository, type ScoreTarget } from './scores.repository.js';
@@ -45,6 +45,22 @@ export class ScoresService {
       const score = (raters * average + WEIGHT * overall) / (raters + WEIGHT);
       await this.repository.save(target, { raters, average, score }, tx);
     }
+  }
+
+  /** Empty below 3 raters, so that no one person's rating can be read from it. */
+  async summaryOfDish(dishId: string): Promise<DishRatingSummary> {
+    const rows = await this.repository.byRating({ kind: 'dish', id: dishId });
+    const summary = { spread: null, worthYes: 0, worthAnswered: 0 };
+    if (rows.reduce((sum, row) => sum + row.raters, 0) < SHOWN_FROM) return summary;
+    const spread = Array<number>(10).fill(0);
+    let worthYes = 0;
+    let worthAnswered = 0;
+    for (const row of rows) {
+      spread[row.rating - 1] = row.raters;
+      worthYes += row.worthYes;
+      worthAnswered += row.worthAnswered;
+    }
+    return { spread, worthYes, worthAnswered };
   }
 
   async ofPlace(placeId: string, dishes: { id: string; slug: string }[]): Promise<PlaceScores> {

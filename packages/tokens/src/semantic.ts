@@ -9,6 +9,8 @@ export const color = {
   textMuted: palette.stone600,
   accent: palette.orange700,
   onAccent: palette.white,
+  onPhoto: palette.white,
+  scrim: palette.shade,
   success: palette.green700,
   danger: palette.red700,
 } as const;
@@ -22,6 +24,8 @@ export const darkColor: Record<keyof typeof color, string> = {
   textMuted: palette.stone400,
   accent: palette.orange400,
   onAccent: palette.stone950,
+  onPhoto: palette.white,
+  scrim: palette.shade,
   success: palette.green300,
   danger: palette.red300,
 };
@@ -44,6 +48,8 @@ export const fontSize = {
   xl: fontSizes[28],
   xxl: fontSizes[44],
   display: fontSizes[80],
+  hero: fontSizes[96],
+  score: fontSizes[176],
 } as const;
 
 export const radius = {
@@ -57,6 +63,7 @@ export const radius = {
 export const duration = {
   quick: durations[120],
   base: durations[220],
+  slow: durations[800],
 } as const;
 
 /** Fast start, soft landing. */

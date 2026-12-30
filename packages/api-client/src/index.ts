@@ -1,6 +1,7 @@
 import {
   cityListSchema,
   dishDetailSchema,
+  dishRatingSummarySchema,
   errorResponseSchema,
   healthResponseSchema,
   logListSchema,
@@ -205,6 +206,9 @@ export function createApiClient(baseUrl = '') {
 
     getDish: (slug: string, dishSlug: string) =>
       read(dishDetailSchema, `/places/${part(slug)}/dishes/${part(dishSlug)}`),
+
+    getDishSummary: (slug: string, dishSlug: string) =>
+      read(dishRatingSummarySchema, `/places/${part(slug)}/dishes/${part(dishSlug)}/summary`),
 
     getSimilarDishes: (slug: string, name: string) =>
       read(similarResponseSchema, `/places/${part(slug)}/similar-dishes${query({ name })}`),

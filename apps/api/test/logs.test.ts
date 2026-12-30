@@ -234,6 +234,76 @@ describe('scores', () => {
   });
 });
 
+describe('dish summary', () => {
+  const summaryOf = async (s: Setting) =>
+    (await t.get(`places/${s.slug}/dishes/soup/summary`)).body;
+  const none = { spread: null, worthYes: 0, worthAnswered: 0 };
+
+  it('counts the latest rating of each person, private ones too', async () => {
+    const [a, b, c] = [await t.person(), await t.person(), await t.person({ isPrivate: true })];
+    const s = await setting();
+    await log(a, s, { rating: 2, worthIt: false, visitedOn: daysFromToday(-3) });
+    await log(a, s, { rating: 10, worthIt: true });
+    // An older visit written down later is not the latest.
+    await log(a, s, { rating: 1, worthIt: false, visitedOn: daysFromToday(-9) });
+    await log(b, s, { rating: 10, worthIt: false });
+    await log(c, s, { rating: 1 });
+    // The place as a whole is not the dish.
+    await log(b, s, { dishSlug: undefined, rating: 5, worthIt: true });
+
+    expect(await summaryOf(s)).toEqual({
+      spread: [1, 0, 0, 0, 0, 0, 0, 0, 0, 2],
+      worthYes: 1,
+      worthAnswered: 2,
+    });
+  });
+
+  it('leaves hidden logs out, as the score does', async () => {
+    const s = await setting();
+    const people = await Promise.all(Array.from({ length: 4 }, () => t.person()));
+    const ids = [];
+    for (const person of people) ids.push(await log(person, s, { rating: 6, worthIt: true }));
+    const older = { rating: 3, worthIt: false, visitedOn: daysFromToday(-2) };
+    await log(people[0]!, s, older);
+    const hide = (id: string) =>
+      t.db.$client.query("update logs set hidden_at = now(), hidden_reason = 'spam' where id = $1", [id]);
+
+    // The person's earlier log counts in place of the hidden one.
+    await hide(ids[0]!);
+    expect(await summaryOf(s)).toEqual({
+      spread: [0, 0, 1, 0, 0, 3, 0, 0, 0, 0],
+      worthYes: 3,
+      worthAnswered: 4,
+    });
+    await hide(ids[1]!);
+    await hide(ids[2]!);
+    expect(await summaryOf(s)).toEqual(none);
+  });
+
+  it('says nothing below 3 raters', async () => {
+    const s = await setting();
+    expect(await summaryOf(s)).toEqual(none);
+    for (let i = 0; i < 2; i++) await log(await t.person(), s, { worthIt: true });
+    expect(await summaryOf(s)).toEqual(none);
+  });
+
+  it('answers 404 where the dish logs do', async () => {
+    const s = await setting();
+    const hidden = await setting({ status: 'hidden' });
+    await t.dish(s.place.id, { slug: 'gone', status: 'hidden' });
+    for (const path of [
+      'places/no-such-place/dishes/soup',
+      `places/${s.slug}/dishes/none`,
+      `places/${s.slug}/dishes/gone`,
+      `places/${hidden.slug}/dishes/soup`,
+      `places/${s.slug}/dishes/Bad_Slug`,
+    ]) {
+      expect((await t.get(`${path}/summary`)).status, path).toBe(404);
+      expect((await t.get(`${path}/logs`)).status, path).toBe(404);
+    }
+  });
+});
+
 describe('lists and privacy', () => {
   it('lists newest visit first, in pages', async () => {
     const person = await t.person();

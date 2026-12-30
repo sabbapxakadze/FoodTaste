@@ -66,6 +66,14 @@ export const placeScoresSchema = z.object({
   dishes: z.array(z.object({ slug: z.string(), score: scoreSchema })),
 });
 
+export const dishRatingSummarySchema = z.object({
+  /** How many people gave each rating, 1 first and 10 last. Null below 3 raters. */
+  spread: z.array(z.number().int()).length(10).nullable(),
+  /** Of those who answered "worth it?". Both are 0 below 3 raters. */
+  worthYes: z.number().int(),
+  worthAnswered: z.number().int(),
+});
+
 const review = z
   .string()
   .trim()
@@ -153,6 +161,7 @@ export type LogList = z.infer<typeof logListSchema>;
 export type PublicProfile = z.infer<typeof publicProfileSchema>;
 export type Score = z.infer<typeof scoreSchema>;
 export type PlaceScores = z.infer<typeof placeScoresSchema>;
+export type DishRatingSummary = z.infer<typeof dishRatingSummarySchema>;
 export type CreateLogRequest = z.infer<typeof createLogRequestSchema>;
 export type UpdateLogRequest = z.infer<typeof updateLogRequestSchema>;
 export type ReportTarget = z.infer<typeof reportTargetSchema>;

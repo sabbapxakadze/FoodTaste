@@ -30,8 +30,14 @@ export function LogCard({
       {log.hiddenReason !== null && (
         <p className={styles.alert}>{t('hidden', { reason: log.hiddenReason })}</p>
       )}
-      <p>
-        <span className={own.score}>{t('rating', { rating: log.rating })}</span>{' '}
+      <p className={onDishPage ? own.byline : undefined}>
+        {onDishPage ? (
+          <span className={own.big} role="img" aria-label={t('rating', { rating: log.rating })}>
+            {log.rating}
+          </span>
+        ) : (
+          <span className={own.score}>{t('rating', { rating: log.rating })}</span>
+        )}{' '}
         <Link className={styles.link} href={`/u/${log.author.username}`}>
           {log.author.displayName}
         </Link>

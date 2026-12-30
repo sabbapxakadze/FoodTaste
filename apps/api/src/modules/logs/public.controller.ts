@@ -1,6 +1,7 @@
 import { Controller, Get, Param, Query, Res, StreamableFile, type PipeTransform } from '@nestjs/common';
 import {
   logListQuerySchema,
+  type DishRatingSummary,
   type LogList,
   type PlaceScores,
   type PublicProfile,
@@ -58,6 +59,14 @@ export class PlaceLogsController {
   @Get('logs')
   logs(@Param('slug', slug) place: string, @Query(...page) query: Page): Promise<LogList> {
     return this.reading.ofPlace(place, query.cursor);
+  }
+
+  @Get('dishes/:dishSlug/summary')
+  dishSummary(
+    @Param('slug', slug) place: string,
+    @Param('dishSlug', slug) dish: string,
+  ): Promise<DishRatingSummary> {
+    return this.reading.dishSummary(place, dish);
   }
 
   @Get('dishes/:dishSlug/logs')

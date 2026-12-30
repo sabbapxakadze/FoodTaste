@@ -8,6 +8,7 @@ import { api } from '../../../shared/api';
 import { Name, styles } from '../../../shared/ui';
 import { LogFeed } from '../../../widgets/log-feed';
 import own from './DishPage.module.css';
+import { ScoreSpread } from './ScoreSpread';
 
 interface Props {
   params: Promise<{ country: string; city: string; place: string; dish: string }>;
@@ -68,80 +69,125 @@ export async function DishPage(props: Props) {
       </>
     );
   const cursor = await readCursor(props);
-  const [scores, logs] = await Promise.all([
+  const [scores, summary, logs] = await Promise.all([
     orNotFound(serverApi.getPlaceScores(place.slug)),
+    orNotFound(serverApi.getDishSummary(place.slug, dish.slug)),
     orNotFound(serverApi.getDishLogs(place.slug, dish.slug, cursor)),
   ]);
 
   const format = await getFormatter();
   const score = scores.dishes.find((entry) => entry.slug === dish.slug)?.score;
-  const lead = logs.data.find((log) => log.photos.length > 0);
-  const photo = lead?.photos[0];
+  const photos = logs.data.flatMap((log) =>
+    log.photos.map((photo) => ({ ...photo, by: log.author.displayName })),
+  );
+  const [lead, ...more] = photos;
   const name = localName(dish, locale);
   // The other language under the name, when the dish has both.
   const other = localName(dish, locale === 'ka' ? 'en' : 'ka');
 
   return (
     <main className={own.page}>
-      <div className={own.hero}>
-        {photo && lead ? (
+      <div className={lead ? own.hero : own.heroEmpty}>
+        {lead && (
           <img
             className={own.photo}
-            src={api.photoUrl(photo.url)}
-            width={photo.width}
-            height={photo.height}
-            alt={t('photoBy', { name: lead.author.displayName })}
+            src={api.photoUrl(lead.url)}
+            width={lead.width}
+            height={lead.height}
+            alt={t('photoBy', { name: lead.by })}
           />
-        ) : (
-          <p className={own.noPhoto}>{t('noPhoto')}</p>
         )}
-      </div>
-
-      <div className={own.head}>
-        <div>
-          <h1 className={own.name} lang={name.lang}>
-            {name.text}
-          </h1>
-          {other.text !== name.text && (
-            <p className={own.other} lang={other.lang}>
-              {other.text}
+        <div className={own.head}>
+          <div className={own.titles}>
+            <h1 className={own.name} lang={name.lang}>
+              {name.text}
+            </h1>
+            {other.text !== name.text && (
+              <p className={own.other} lang={other.lang}>
+                {other.text}
+              </p>
+            )}
+            <p className={own.where}>
+              {tPlace(`dishCategory.${dish.category}`)} {t('atPlace')}{' '}
+              <Link className={own.placeLink} href={`/${city.countryCode}/${city.slug}/${place.slug}`}>
+                <Name of={place} />
+              </Link>
+              , <Name of={city} />
             </p>
-          )}
-          <p className={own.where}>
-            {tPlace(`dishCategory.${dish.category}`)} {t('atPlace')}{' '}
-            <Link className={styles.link} href={`/${city.countryCode}/${city.slug}/${place.slug}`}>
-              <Name of={place} />
-            </Link>
-            , <Name of={city} />
+          </div>
+          <p className={own.score}>
+            {score && score.average !== null ? (
+              <>
+                <strong className={own.number}>
+                  {format.number(score.average, {
+                    minimumFractionDigits: 1,
+                    maximumFractionDigits: 1,
+                  })}
+                </strong>
+                <span className={own.count}>{t('outOf', { count: score.raters })}</span>
+              </>
+            ) : (
+              <span className={own.count}>{t('tooFew', { count: score?.raters ?? 0 })}</span>
+            )}
           </p>
         </div>
-        <p className={own.score}>
-          {score && score.average !== null ? (
-            <>
-              <strong className={own.number}>
-                {format.number(score.average, {
-                  minimumFractionDigits: 1,
-                  maximumFractionDigits: 1,
-                })}
-              </strong>
-              <span className={own.count}>{t('outOf', { count: score.raters })}</span>
-            </>
-          ) : (
-            <span className={own.count}>{t('tooFew', { count: score?.raters ?? 0 })}</span>
-          )}
-        </p>
       </div>
 
+      <div className={own.body}>
+      {!lead && <p className={styles.hint}>{t('noPhoto')}</p>}
       {dish.status === 'closed' && <p className={styles.alert}>{t('unavailable')}</p>}
 
-      <div className={own.facts}>
-        <p className={own.fact}>
-          <span className={own.label}>{t('latestPrice')}</span>
-          <span className={own.value}>{price(dish.lastPrice, dish.lastPriceAt)}</span>
-        </p>
-        <Link className={own.rate} href={`/log/new?place=${place.slug}&dish=${dish.slug}`}>
-          {t('rate')}
-        </Link>
+      {more.length > 0 && (
+        <ul className={own.strip} aria-label={t('photos')}>
+          {more.map((photo) => (
+            <li key={photo.id} className={own.shot}>
+              <a href={api.photoUrl(photo.url)}>
+                <img
+                  className={own.shotImage}
+                  src={api.photoUrl(photo.url)}
+                  width={photo.width}
+                  height={photo.height}
+                  loading="lazy"
+                  alt={t('photoBy', { name: photo.by })}
+                />
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <div className={own.verdict}>
+        <div className={own.block}>
+          <h2 className={own.label}>{t('latestPrice')}</h2>
+          <p className={own.value}>{price(dish.lastPrice, dish.lastPriceAt)}</p>
+          <Link className={own.rate} href={`/log/new?place=${place.slug}&dish=${dish.slug}`}>
+            {t('rate')}
+          </Link>
+        </div>
+        <div className={own.block}>
+          <h2 className={own.label}>{t('worth')}</h2>
+          {summary.worthAnswered > 0 ? (
+            <>
+              <p className={own.value}>
+                {t('worthShare', { yes: summary.worthYes, total: summary.worthAnswered })}
+              </p>
+              <meter className={own.meter} max={summary.worthAnswered} value={summary.worthYes} />
+            </>
+          ) : (
+            <p className={styles.hint}>{t('worthNone')}</p>
+          )}
+        </div>
+        <div className={own.block}>
+          <h2 className={own.label}>{t('spread')}</h2>
+          {summary.spread ? (
+            <ScoreSpread
+              spread={summary.spread}
+              label={(value, count) => t('spreadBar', { score: value, count })}
+            />
+          ) : (
+            <p className={styles.hint}>{t('spreadHidden')}</p>
+          )}
+        </div>
       </div>
 
       {branches.length > 1 && (
@@ -173,6 +219,7 @@ export async function DishPage(props: Props) {
           empty={t('noReviews')}
         />
       </section>
+      </div>
     </main>
   );
 }

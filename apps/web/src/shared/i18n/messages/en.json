@@ -344,7 +344,14 @@
     "outOf": "out of 10, from {count, plural, one {# rating} other {# ratings}}",
     "tooFew": "{count, plural, =0 {No ratings yet} one {# rating, too few for a score} other {# ratings, too few for a score}}",
     "noPhoto": "No photo yet. Add yours when you rate it.",
-    "photoBy": "Photo by {name}"
+    "photoBy": "Photo by {name}",
+    "worth": "Worth the price?",
+    "worthShare": "{yes} of {total} say yes",
+    "worthNone": "Nobody has said yet",
+    "spread": "How people scored it",
+    "spreadHidden": "Shown from 3 ratings.",
+    "spreadBar": "{count, plural, one {# person} other {# people}} gave {score}",
+    "photos": "Photos"
   },
   "Search": {
     "title": "Search",

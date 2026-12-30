@@ -4,6 +4,8 @@
  */
 export const palette = {
   white: '#ffffff',
+  /** Black at 78%, to keep words readable on a photo. */
+  shade: '#000000c7',
   stone50: '#f6f5f2',
   stone200: '#dedbd5',
   stone300: '#eeebe5',
@@ -23,8 +25,8 @@ export const palette = {
 
 export const scale = { 1: 4, 2: 8, 3: 12, 4: 16, 6: 24, 8: 32, 12: 48, 16: 64 } as const;
 
-export const fontSizes = { 14: 14, 16: 16, 20: 20, 28: 28, 44: 44, 80: 80 } as const;
+export const fontSizes = { 14: 14, 16: 16, 20: 20, 28: 28, 44: 44, 80: 80, 96: 96, 176: 176 } as const;
 
 export const radii = { 4: 4, 8: 8, 16: 16, full: 999 } as const;
 
-export const durations = { 120: 120, 220: 220 } as const;
+export const durations = { 120: 120, 220: 220, 800: 800 } as const;

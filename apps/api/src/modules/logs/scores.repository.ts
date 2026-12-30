@@ -19,15 +19,19 @@ export class ScoresRepository {
   constructor(@Inject(DATABASE) private readonly db: Database) {}
 
   /** Each person's latest visible log, and nothing else, counts. */
-  async count({ kind, id }: ScoreTarget, tx: Executor) {
+  private latest({ kind, id }: ScoreTarget, db: Executor) {
     const about =
       kind === 'dish' ? eq(logs.dishId, id) : and(eq(logs.placeId, id), isNull(logs.dishId));
-    const latest = tx
-      .selectDistinctOn([logs.userId], { rating: logs.rating })
+    return db
+      .selectDistinctOn([logs.userId], { rating: logs.rating, worthIt: logs.worthIt })
       .from(logs)
       .where(and(about, isNull(logs.hiddenAt)))
       .orderBy(logs.userId, desc(logs.visitedOn), desc(logs.id))
       .as('latest');
+  }
+
+  async count(target: ScoreTarget, tx: Executor) {
+    const latest = this.latest(target, tx);
     const [row] = await tx
       .select({
         raters: sql<number>`count(*)::int`,
@@ -35,6 +39,20 @@ export class ScoresRepository {
       })
       .from(latest);
     return row!;
+  }
+
+  /** The same logs as `count`, grouped by rating. */
+  byRating(target: ScoreTarget) {
+    const latest = this.latest(target, this.db);
+    return this.db
+      .select({
+        rating: latest.rating,
+        raters: sql<number>`count(*)::int`,
+        worthAnswered: sql<number>`count(${latest.worthIt})::int`,
+        worthYes: sql<number>`(count(*) filter (where ${latest.worthIt}))::int`,
+      })
+      .from(latest)
+      .groupBy(latest.rating);
   }
 
   /** The sum and number of the averages of all other dishes (or places). */

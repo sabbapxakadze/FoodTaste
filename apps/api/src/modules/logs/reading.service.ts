@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { Log, LogList, PlaceScores, PublicProfile } from '@foodtaste/contracts';
+import type { DishRatingSummary, Log, LogList, PlaceScores, PublicProfile } from '@foodtaste/contracts';
 import { and, eq, isNull, type SQL } from 'drizzle-orm';
 import { ApiError } from '../../common/errors.js';
 import { logs } from '../../infra/schema.js';
@@ -82,10 +82,13 @@ export class ReadingService {
   }
 
   async ofDish(slug: string, dishSlug: string, cursor: string | undefined) {
-    const place = await this.requirePlace(slug);
-    const dish = await this.places.findDish(place.id, dishSlug);
-    if (!dish) throw new ApiError('not_found');
+    const dish = await this.requireDish(slug, dishSlug);
     return this.publicPage(eq(logs.dishId, dish.id), cursor);
+  }
+
+  async dishSummary(slug: string, dishSlug: string): Promise<DishRatingSummary> {
+    const dish = await this.requireDish(slug, dishSlug);
+    return this.scores.summaryOfDish(dish.id);
   }
 
   async placeScores(slug: string): Promise<PlaceScores> {
@@ -121,6 +124,13 @@ export class ReadingService {
     const place = await this.places.findPlace(slug);
     if (!place) throw new ApiError('not_found');
     return place;
+  }
+
+  private async requireDish(slug: string, dishSlug: string) {
+    const place = await this.requirePlace(slug);
+    const dish = await this.places.findDish(place.id, dishSlug);
+    if (!dish) throw new ApiError('not_found');
+    return dish;
   }
 
   /** Rows into response shapes, with one query per kind of thing rather than one per log. */

@@ -1,5 +1,8 @@
 // Demo ratings for design work: `pnpm seed:demo`, and `pnpm seed:demo remove` to undo.
 // Everything it makes belongs to users named demo_*. It only runs against a local database.
+import { existsSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { and, eq, like } from 'drizzle-orm';
@@ -47,6 +50,9 @@ async function render(background: string) {
   }
 }
 
+/** Freely licensed photos, if someone put them here (not in git): 1.jpg, 2.jpg, ... */
+const PHOTOS = fileURLToPath(new URL('../../../../.data/demo-photos/', import.meta.url));
+
 const config = loadConfig();
 const host = new URL(config.DATABASE_URL).hostname;
 if (!['localhost', '127.0.0.1', '[::1]'].includes(host)) {
@@ -80,6 +86,7 @@ try {
     if (!branch) throw new Error(`There is no dish "${DISH}" at "${PLACE}" yet.`);
     const photos = app.get(PhotosService);
     let added = 0;
+    let pictured = 0;
     for (const [index, [name, rating, worthIt, review, background]] of PEOPLE.entries()) {
       // Spread over the last weeks, so the list looks like real use.
       const visitedOn = new Date(Date.now() - (index + 1) * 3 * 86_400_000).toISOString().slice(0, 10);
@@ -103,7 +110,8 @@ try {
         IP,
       );
       if (background) {
-        const file = await render(background);
+        const own = `${PHOTOS}${++pictured}.jpg`;
+        const file = existsSync(own) ? await readFile(own) : await render(background);
         await photos.add(user.id, id, 'image/jpeg', async () => file, IP);
       }
       added++;
