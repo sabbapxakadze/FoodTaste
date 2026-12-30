@@ -1,15 +1,83 @@
+/* Forms and short text: one readable column. */
 .page {
   display: flex;
   flex-direction: column;
   gap: var(--space-md);
-  max-width: 30rem;
+  max-width: 32rem;
   margin: 0 auto;
-  padding: var(--space-lg) var(--space-md);
+  padding: var(--space-xl) var(--space-md) var(--space-xxxl);
+}
+
+/* Lists, grids and anything with pictures. */
+.wide {
+  composes: page;
+  max-width: 80rem;
+  gap: var(--space-xl);
 }
 
 .title {
   margin: 0;
-  font-size: var(--font-size-xl);
+  font-size: clamp(var(--font-size-xl), 9vw, var(--font-size-xxl));
+  letter-spacing: -0.015em;
+}
+
+.lead {
+  margin: 0;
+  max-width: 34rem;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-lg);
+}
+
+/* A raised area that groups one job. */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+/* Filters that are links or buttons; scrolls sideways on narrow screens. */
+.chips {
+  display: flex;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0 0 var(--space-xs);
+  overflow-x: auto;
+  list-style: none;
+}
+
+.chip {
+  display: block;
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  color: var(--color-text);
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color var(--duration-quick) var(--easing-out),
+    border-color var(--duration-quick) var(--easing-out);
+}
+
+.chip:hover {
+  border-color: var(--color-text-muted);
+}
+
+.chip[aria-current] {
+  border-color: var(--color-text);
+  background: var(--color-text);
+  color: var(--color-background);
+}
+
+.empty {
+  margin: 0;
+  padding: var(--space-xl) var(--space-lg);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-lg);
+  color: var(--color-text-muted);
+  text-align: center;
 }
 
 .stack {
@@ -29,7 +97,7 @@
 
 .heading {
   margin: 0;
-  font-size: var(--font-size-lg);
+  font-size: var(--font-size-xl);
 }
 
 .field {
@@ -44,37 +112,90 @@
 .input {
   box-sizing: border-box;
   width: 100%;
-  padding: var(--space-sm);
+  min-height: var(--space-xxl);
+  padding: var(--space-ms) var(--space-md);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   background: var(--color-surface);
   color: var(--color-text);
   font: inherit;
-  transition: border-color var(--duration-quick) var(--easing-out);
+  transition:
+    border-color var(--duration-quick) var(--easing-out),
+    box-shadow var(--duration-quick) var(--easing-out),
+    background-color var(--duration-quick) var(--easing-out);
+}
+
+textarea.input {
+  resize: vertical;
+}
+
+.input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.input:hover:not(:disabled) {
+  border-color: var(--color-text-muted);
+}
+
+.input:focus,
+.input:focus-visible {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: 0 2px 0 0 var(--color-accent), 0 0 0 1px var(--color-accent);
+}
+
+.input:disabled {
+  opacity: 0.6;
 }
 
 .input[aria-invalid='true'] {
   border-color: var(--color-danger);
+  background: color-mix(in srgb, var(--color-danger) 7%, var(--color-surface));
 }
 
-.row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
+.input[aria-invalid='true']:focus {
+  box-shadow: 0 0 0 1px var(--color-danger);
+}
+
+/* Only the field's own name: labels of choices further down keep their own look. */
+.field > label,
+.field > legend {
+  padding: 0;
+  font-weight: 700;
+  font-size: var(--font-size-sm);
+}
+
+.field > legend {
+  margin-bottom: var(--space-sm);
+}
+
+.field > .row {
+  font-weight: normal;
+  font-size: var(--font-size-md);
 }
 
 .button {
-  padding: var(--space-sm) var(--space-md);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  box-sizing: border-box;
+  min-height: var(--space-xxl);
+  padding: var(--space-sm) var(--space-lg);
   border: 1px solid var(--color-accent);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-pill);
+  font-weight: 700;
   background: var(--color-accent);
   color: var(--color-on-accent);
-  font: inherit;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: 1.3;
   text-align: center;
   text-decoration: none;
   cursor: pointer;
   transition:
     filter var(--duration-quick) var(--easing-out),
+    background-color var(--duration-quick) var(--easing-out),
     border-color var(--duration-quick) var(--easing-out),
     transform var(--duration-quick) var(--easing-out);
 }
@@ -94,10 +215,21 @@
   color: var(--color-text);
 }
 
+.secondary:hover:not(:disabled) {
+  border-color: var(--color-text-muted);
+}
+
 .danger {
   composes: button;
   border-color: var(--color-danger);
   background: var(--color-danger);
+}
+
+/* The first, reversible step towards something destructive. */
+.dangerOutline {
+  /* Both named: a chain of composes is not followed. */
+  composes: button secondary;
+  color: var(--color-danger);
 }
 
 .button:disabled {
@@ -105,8 +237,32 @@
   cursor: default;
 }
 
+/* A request is running: a turning ring stands before the label. */
+.button[aria-busy='true'] {
+  cursor: progress;
+}
+
+.button[aria-busy='true']::before {
+  content: '';
+  flex: none;
+  width: var(--space-md);
+  height: var(--space-md);
+  box-sizing: border-box;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: var(--radius-pill);
+  animation: spin var(--duration-slow) linear infinite;
+}
+
 .link {
   color: var(--color-accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  transition: text-decoration-thickness var(--duration-quick) var(--easing-out);
+}
+
+.link:hover {
+  text-decoration-thickness: 2px;
 }
 
 .hint {
@@ -119,28 +275,51 @@
   margin: 0;
   color: var(--color-danger);
   font-size: var(--font-size-sm);
+  animation: appear var(--duration-base) var(--easing-out) both;
 }
 
-.alert {
-  padding: var(--space-sm) var(--space-md);
+.alert,
+.notice {
+  margin: 0;
+  padding: var(--space-ms) var(--space-md);
   border: 1px solid var(--color-danger);
   border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-danger) 9%, transparent);
   color: var(--color-danger);
+  animation: appear var(--duration-base) var(--easing-out) both;
+}
+
+.alert p {
+  margin: 0;
+}
+
+.alert a {
+  display: inline-block;
+  margin-top: var(--space-xs);
 }
 
 .notice {
-  margin: 0;
-  padding: var(--space-sm) var(--space-md);
-  border: 1px solid var(--color-success);
-  border-radius: var(--radius-md);
+  border-color: var(--color-success);
+  background: color-mix(in srgb, var(--color-success) 9%, transparent);
   color: var(--color-success);
 }
 
+/* What a new password still needs. */
 .rules {
-  margin: 0;
+  display: grid;
+  gap: var(--space-xs);
+  margin: var(--space-xs) 0 0;
   padding: 0;
   list-style: none;
   font-size: var(--font-size-sm);
+}
+
+.met,
+.missing {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  transition: color var(--duration-base) var(--easing-out);
 }
 
 .met {
@@ -203,7 +382,307 @@
   color: var(--color-text-muted);
   font: inherit;
   font-size: var(--font-size-sm);
-  text-decoration: underline;
   text-underline-offset: 0.2em;
   cursor: pointer;
+}
+
+.quiet:hover {
+  text-decoration: underline;
+}
+
+/* Read out, not shown. */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A line icon, drawn in the colour of the words around it. */
+.icon {
+  flex: none;
+  width: var(--font-size-lg);
+  height: var(--font-size-lg);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Buttons in a row that do not stretch. */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-ms);
+}
+
+/* An input with a control inside its right edge. */
+.inputWrap {
+  position: relative;
+  display: flex;
+}
+
+.inputWrap > .input {
+  padding-right: var(--space-xxxl);
+}
+
+.inputAction {
+  position: absolute;
+  inset: 0 var(--space-xs) 0 auto;
+  display: grid;
+  place-items: center;
+  align-self: center;
+  width: var(--space-xxl);
+  height: var(--space-xl);
+  margin: auto 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition: color var(--duration-quick) var(--easing-out);
+}
+
+.inputAction:hover,
+.inputAction[aria-pressed='true'] {
+  color: var(--color-text);
+}
+
+.selectWrap {
+  position: relative;
+  display: grid;
+}
+
+.selectWrap > select {
+  appearance: none;
+  padding-right: var(--space-xxl);
+  cursor: pointer;
+}
+
+.chevron {
+  composes: icon;
+  position: absolute;
+  top: 50%;
+  right: var(--space-md);
+  translate: 0 -50%;
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+
+.check {
+  flex: none;
+  width: var(--font-size-lg);
+  height: var(--font-size-lg);
+  margin: 0;
+  cursor: pointer;
+}
+
+/* A few exclusive choices joined into one control. Native radios underneath. */
+.segmented {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: var(--space-xs);
+  padding: var(--space-xs);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+}
+
+.segment {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: var(--space-xl);
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-pill);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  line-height: 1.3;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-base) var(--easing-out),
+    color var(--duration-base) var(--easing-out),
+    transform var(--duration-quick) var(--easing-out);
+}
+
+.segment:hover {
+  color: var(--color-text);
+}
+
+.segment:active {
+  transform: scale(0.97);
+}
+
+.segment input,
+.choice input {
+  accent-color: var(--color-accent);
+}
+
+.segment input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.segment:has(input:checked) {
+  background: var(--color-text);
+  color: var(--color-background);
+}
+
+.segment:has(input:focus-visible) {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* Exclusive choices that need a sentence each. */
+.choices {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-ms);
+  padding: var(--space-ms) var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  cursor: pointer;
+  transition:
+    border-color var(--duration-quick) var(--easing-out),
+    background-color var(--duration-quick) var(--easing-out);
+}
+
+.choice:hover {
+  border-color: var(--color-text-muted);
+}
+
+.choice:has(input:checked) {
+  border-color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 8%, var(--color-surface));
+}
+
+.choice input {
+  flex: none;
+  width: var(--space-md);
+  height: var(--space-md);
+  margin: 0;
+}
+
+/* Two short fields side by side where there is room. */
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  align-items: start;
+  gap: var(--space-md);
+}
+
+/* Holds the place of content that is on its way. */
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.skeleton > span {
+  height: var(--space-xxl);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  animation: breathe var(--duration-slow) var(--easing-out) infinite alternate;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(calc(-1 * var(--space-xs)));
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes breathe {
+  to {
+    opacity: 0.45;
+  }
+}
+
+/* Fields that belong together, under their own heading. */
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.group > legend {
+  margin-bottom: var(--space-md);
+  padding: 0;
+  font-family: var(--font-display), serif;
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+}
+
+/* A form with a map: fields beside it on wide screens, one after another on phones. */
+.split {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+}
+
+.splitMain {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+  min-width: 0;
+}
+
+@media (min-width: 60rem) {
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-areas:
+      'alert alert'
+      'main side'
+      'end side';
+    grid-template-rows: auto auto 1fr;
+    align-items: start;
+    column-gap: var(--space-xxxl);
+  }
+
+  .split > [role='alert'] {
+    grid-area: alert;
+  }
+
+  .splitMain {
+    grid-area: main;
+  }
+
+  .splitSide {
+    grid-area: side;
+  }
+
+  .splitEnd {
+    grid-area: end;
+  }
+}
+
+.splitEnd {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
 }

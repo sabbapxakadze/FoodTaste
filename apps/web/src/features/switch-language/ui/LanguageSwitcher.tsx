@@ -8,6 +8,8 @@ import styles from './LanguageSwitcher.module.css';
 
 // Each language is written in itself, so it is not translated.
 const names = { ka: 'ქართული', en: 'English' } as const;
+// Phones show the short form; each is the start of the full name, which is what is read out.
+const short = { ka: 'ქა', en: 'EN' } as const;
 
 export function LanguageSwitcher() {
   const t = useTranslations('LanguageSwitcher');
@@ -27,7 +29,10 @@ export function LanguageSwitcher() {
           lang={locale}
           aria-current={locale === current ? 'true' : undefined}
         >
-          {names[locale]}
+          <span className={styles.short} aria-hidden="true">
+            {short[locale]}
+          </span>
+          <span className={styles.full}>{names[locale]}</span>
         </Link>
       ))}
     </nav>

@@ -6,6 +6,7 @@ import { useState } from 'react';
 import {
   changedLogSchema,
   FailedPhotos,
+  formStyles,
   LOG_FIELDS,
   LogFields,
   logStyles,
@@ -58,65 +59,77 @@ export function EditLogForm({ log }: { log: Log }) {
 
   if (failed) return <FailedPhotos logId={log.id} failed={failed} />;
 
+  const photos = (
+    <div className={logStyles.picker}>
+      {log.photos.length > 0 && (
+        <ul className={logStyles.thumbs}>
+          {log.photos.map((photo, index) => {
+            const gone = removed.includes(photo.id);
+            return (
+              <li key={photo.id} className={logStyles.kept}>
+                {gone ? (
+                  <p className={logStyles.gone} role="status">
+                    {tPhotos('willBeRemoved', { number: index + 1 })}
+                  </p>
+                ) : (
+                  <img
+                    className={logStyles.thumbImage}
+                    src={api.photoUrl(photo.url)}
+                    alt={tPhotos('current', { number: index + 1 })}
+                  />
+                )}
+                <button
+                  type="button"
+                  className={styles.secondary}
+                  aria-label={tPhotos(gone ? 'keepNumbered' : 'removeNumbered', {
+                    number: index + 1,
+                  })}
+                  // Keeping it again is possible only while there is room.
+                  disabled={pending || (gone && kept + files.length >= PHOTOS_PER_LOG)}
+                  onClick={() =>
+                    setRemoved(
+                      gone ? removed.filter((id) => id !== photo.id) : [...removed, photo.id],
+                    )
+                  }
+                >
+                  {tPhotos(gone ? 'keep' : 'remove')}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      <PhotoPicker files={files} onChange={setFiles} taken={kept} />
+    </div>
+  );
+
   return (
     <>
-      <p>
-        <Name of={log.place} />
-        {', '}
-        {log.dish ? <Name of={log.dish} /> : tCard('wholePlace')}
+      <p className={formStyles.subject}>
+        <span className={formStyles.subjectName}>
+          {log.dish ? <Name of={log.dish} /> : tCard('wholePlace')}
+        </span>
+        <span className={formStyles.subjectPlace}>
+          <Name of={log.place} />
+        </span>
       </p>
       {log.hiddenReason !== null && (
         <p className={styles.alert}>{tCard('hidden', { reason: log.hiddenReason })}</p>
       )}
-      <form {...formProps} className={styles.stack}>
+      <form {...formProps} className={formStyles.form}>
         <FormAlert errors={errors} fields={LOG_FIELDS} />
-        <LogFields errors={errors} currency={log.currency} log={log} />
-        {log.photos.length > 0 && (
-          <ul className={logStyles.photos}>
-            {log.photos.map((photo, index) => {
-              const gone = removed.includes(photo.id);
-              return (
-                <li key={photo.id} className={logStyles.photo}>
-                  {gone ? (
-                    <p className={styles.hint} role="status">
-                      {tPhotos('willBeRemoved', { number: index + 1 })}
-                    </p>
-                  ) : (
-                    <img
-                      className={logStyles.image}
-                      src={api.photoUrl(photo.url)}
-                      alt={tPhotos('current', { number: index + 1 })}
-                    />
-                  )}
-                  <button
-                    type="button"
-                    className={styles.secondary}
-                    aria-label={tPhotos(gone ? 'keepNumbered' : 'removeNumbered', {
-                      number: index + 1,
-                    })}
-                    // Keeping it again is possible only while there is room.
-                    disabled={pending || (gone && kept + files.length >= PHOTOS_PER_LOG)}
-                    onClick={() =>
-                      setRemoved(
-                        gone ? removed.filter((id) => id !== photo.id) : [...removed, photo.id],
-                      )
-                    }
-                  >
-                    {tPhotos(gone ? 'keep' : 'remove')}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-        <PhotoPicker files={files} onChange={setFiles} taken={kept} />
-        <p className={styles.hint} role="status">
-          {pending && uploading > 0 && tPhotos('uploading', { number: uploading, total: files.length })}
-        </p>
-        <SubmitButton pending={pending} ready={ready}>
-          {t('submit')}
-        </SubmitButton>
-        <Link className={styles.link} href={`/logs/${log.id}`}>
+        <LogFields errors={errors} currency={log.currency} log={log} photos={photos} />
+        <div className={formStyles.save}>
+          <p className={styles.hint} role="status">
+            {pending &&
+              uploading > 0 &&
+              tPhotos('uploading', { number: uploading, total: files.length })}
+          </p>
+          <SubmitButton pending={pending} ready={ready}>
+            {t('submit')}
+          </SubmitButton>
+        </div>
+        <Link className={formStyles.cancel} href={`/logs/${log.id}`}>
           {t('cancel')}
         </Link>
       </form>

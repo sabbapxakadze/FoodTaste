@@ -79,12 +79,32 @@ export class PlacesRepository {
     return this.db.select({ id: places.id }).from(places).where(placeShown);
   }
 
-  shownBranchIds() {
-    return this.db.select({ id: branches.id }).from(branches).where(branchShown);
+  shownBranchIds(cityId?: string) {
+    return this.db
+      .select({ id: branches.id })
+      .from(branches)
+      .where(and(branchShown, cityId === undefined ? undefined : eq(branches.cityId, cityId)));
   }
 
   shownDishIds() {
     return this.db.select({ id: dishes.id }).from(dishes).where(dishShown);
+  }
+
+  /** Shown dishes of shown places that have a shown branch, in the city if one is given. */
+  listedDishIds(cityId?: string) {
+    return this.db
+      .select({ id: dishes.id })
+      .from(dishes)
+      .innerJoin(places, eq(places.id, dishes.placeId))
+      .where(and(dishShown, placeShown, this.hasBranchIn(cityId === undefined ? undefined : [cityId])));
+  }
+
+  dishesWithPlaces(dishIds: string[]) {
+    return this.db
+      .select({ dish: dishes, place: places })
+      .from(dishes)
+      .innerJoin(places, eq(places.id, dishes.placeId))
+      .where(inArray(dishes.id, dishIds));
   }
 
   async findShownBranch(id: string, executor: Executor) {
@@ -153,12 +173,18 @@ export class PlacesRepository {
       });
   }
 
-  private hasBranchIn(cityIds: string[], executor: Executor = this.db) {
+  private hasBranchIn(cityIds: string[] | undefined, executor: Executor = this.db) {
     return exists(
       executor
         .select({ one: sql`1` })
         .from(branches)
-        .where(and(eq(branches.placeId, places.id), inArray(branches.cityId, cityIds), branchShown)),
+        .where(
+          and(
+            eq(branches.placeId, places.id),
+            cityIds && inArray(branches.cityId, cityIds),
+            branchShown,
+          ),
+        ),
     );
   }
 

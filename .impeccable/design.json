@@ -1,0 +1,505 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-30T17:29:17.718Z",
+  "title": "Design System: FoodTaste",
+  "extensions": {
+    "colorMeta": {
+      "background": {
+        "role": "neutral",
+        "displayName": "Background",
+        "canonical": "oklch(97.0% 0.004 91.4)",
+        "tonalRamp": [
+          "oklch(15.0% 0.002 91.4)",
+          "oklch(26.0% 0.003 91.4)",
+          "oklch(37.0% 0.004 91.4)",
+          "oklch(49.0% 0.004 91.4)",
+          "oklch(60.0% 0.004 91.4)",
+          "oklch(72.0% 0.004 91.4)",
+          "oklch(84.0% 0.002 91.4)",
+          "oklch(95.0% 0.001 91.4)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Surface",
+        "canonical": "oklch(100.0% 0.000 89.9)",
+        "tonalRamp": [
+          "oklch(15.0% 0.000 89.9)",
+          "oklch(26.0% 0.000 89.9)",
+          "oklch(37.0% 0.000 89.9)",
+          "oklch(49.0% 0.000 89.9)",
+          "oklch(60.0% 0.000 89.9)",
+          "oklch(72.0% 0.000 89.9)",
+          "oklch(84.0% 0.000 89.9)",
+          "oklch(95.0% 0.000 89.9)"
+        ]
+      },
+      "border": {
+        "role": "neutral",
+        "displayName": "Border",
+        "canonical": "oklch(89.2% 0.009 84.6)",
+        "tonalRamp": [
+          "oklch(15.0% 0.005 84.6)",
+          "oklch(26.0% 0.007 84.6)",
+          "oklch(37.0% 0.009 84.6)",
+          "oklch(49.0% 0.009 84.6)",
+          "oklch(60.0% 0.009 84.6)",
+          "oklch(72.0% 0.008 84.6)",
+          "oklch(84.0% 0.005 84.6)",
+          "oklch(95.0% 0.003 84.6)"
+        ]
+      },
+      "text": {
+        "role": "neutral",
+        "displayName": "Text",
+        "canonical": "oklch(21.8% 0.004 84.6)",
+        "tonalRamp": [
+          "oklch(15.0% 0.002 84.6)",
+          "oklch(26.0% 0.003 84.6)",
+          "oklch(37.0% 0.004 84.6)",
+          "oklch(49.0% 0.004 84.6)",
+          "oklch(60.0% 0.004 84.6)",
+          "oklch(72.0% 0.004 84.6)",
+          "oklch(84.0% 0.002 84.6)",
+          "oklch(95.0% 0.001 84.6)"
+        ]
+      },
+      "text-muted": {
+        "role": "neutral",
+        "displayName": "Text Muted",
+        "canonical": "oklch(46.9% 0.012 81.8)",
+        "tonalRamp": [
+          "oklch(15.0% 0.007 81.8)",
+          "oklch(26.0% 0.010 81.8)",
+          "oklch(37.0% 0.012 81.8)",
+          "oklch(49.0% 0.012 81.8)",
+          "oklch(60.0% 0.012 81.8)",
+          "oklch(72.0% 0.011 81.8)",
+          "oklch(84.0% 0.007 81.8)",
+          "oklch(95.0% 0.004 81.8)"
+        ]
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "Accent",
+        "canonical": "oklch(52.0% 0.138 47.8)",
+        "tonalRamp": [
+          "oklch(15.0% 0.083 47.8)",
+          "oklch(26.0% 0.111 47.8)",
+          "oklch(37.0% 0.138 47.8)",
+          "oklch(49.0% 0.138 47.8)",
+          "oklch(60.0% 0.138 47.8)",
+          "oklch(72.0% 0.125 47.8)",
+          "oklch(84.0% 0.083 47.8)",
+          "oklch(95.0% 0.042 47.8)"
+        ]
+      },
+      "on-accent": {
+        "role": "neutral",
+        "displayName": "On Accent",
+        "canonical": "oklch(100.0% 0.000 89.9)",
+        "tonalRamp": [
+          "oklch(15.0% 0.000 89.9)",
+          "oklch(26.0% 0.000 89.9)",
+          "oklch(37.0% 0.000 89.9)",
+          "oklch(49.0% 0.000 89.9)",
+          "oklch(60.0% 0.000 89.9)",
+          "oklch(72.0% 0.000 89.9)",
+          "oklch(84.0% 0.000 89.9)",
+          "oklch(95.0% 0.000 89.9)"
+        ]
+      },
+      "success": {
+        "role": "status",
+        "displayName": "Success",
+        "canonical": "oklch(46.7% 0.114 149.0)",
+        "tonalRamp": [
+          "oklch(15.0% 0.068 149.0)",
+          "oklch(26.0% 0.091 149.0)",
+          "oklch(37.0% 0.114 149.0)",
+          "oklch(49.0% 0.114 149.0)",
+          "oklch(60.0% 0.114 149.0)",
+          "oklch(72.0% 0.103 149.0)",
+          "oklch(84.0% 0.068 149.0)",
+          "oklch(95.0% 0.034 149.0)"
+        ]
+      },
+      "danger": {
+        "role": "status",
+        "displayName": "Danger",
+        "canonical": "oklch(50.1% 0.178 28.7)",
+        "tonalRamp": [
+          "oklch(15.0% 0.107 28.7)",
+          "oklch(26.0% 0.143 28.7)",
+          "oklch(37.0% 0.178 28.7)",
+          "oklch(49.0% 0.178 28.7)",
+          "oklch(60.0% 0.178 28.7)",
+          "oklch(72.0% 0.160 28.7)",
+          "oklch(84.0% 0.107 28.7)",
+          "oklch(95.0% 0.053 28.7)"
+        ]
+      },
+      "on-photo": {
+        "role": "neutral",
+        "displayName": "On Photo",
+        "canonical": "oklch(100.0% 0.000 89.9)",
+        "tonalRamp": [
+          "oklch(15.0% 0.000 89.9)",
+          "oklch(26.0% 0.000 89.9)",
+          "oklch(37.0% 0.000 89.9)",
+          "oklch(49.0% 0.000 89.9)",
+          "oklch(60.0% 0.000 89.9)",
+          "oklch(72.0% 0.000 89.9)",
+          "oklch(84.0% 0.000 89.9)",
+          "oklch(95.0% 0.000 89.9)"
+        ]
+      },
+      "scrim": {
+        "role": "neutral",
+        "displayName": "Scrim",
+        "canonical": "#000000c7",
+        "tonalRamp": [
+          "oklch(15.0% 0.000 0.0)",
+          "oklch(26.0% 0.000 0.0)",
+          "oklch(37.0% 0.000 0.0)",
+          "oklch(49.0% 0.000 0.0)",
+          "oklch(60.0% 0.000 0.0)",
+          "oklch(72.0% 0.000 0.0)",
+          "oklch(84.0% 0.000 0.0)",
+          "oklch(95.0% 0.000 0.0)"
+        ]
+      },
+      "dark-background": {
+        "role": "neutral",
+        "displayName": "Dark Background",
+        "canonical": "oklch(20.1% 0.004 84.6)",
+        "tonalRamp": [
+          "oklch(15.0% 0.003 84.6)",
+          "oklch(26.0% 0.003 84.6)",
+          "oklch(37.0% 0.004 84.6)",
+          "oklch(49.0% 0.004 84.6)",
+          "oklch(60.0% 0.004 84.6)",
+          "oklch(72.0% 0.004 84.6)",
+          "oklch(84.0% 0.003 84.6)",
+          "oklch(95.0% 0.001 84.6)"
+        ]
+      },
+      "dark-surface": {
+        "role": "neutral",
+        "displayName": "Dark Surface",
+        "canonical": "oklch(25.3% 0.006 78.2)",
+        "tonalRamp": [
+          "oklch(15.0% 0.004 78.2)",
+          "oklch(26.0% 0.005 78.2)",
+          "oklch(37.0% 0.006 78.2)",
+          "oklch(49.0% 0.006 78.2)",
+          "oklch(60.0% 0.006 78.2)",
+          "oklch(72.0% 0.006 78.2)",
+          "oklch(84.0% 0.004 78.2)",
+          "oklch(95.0% 0.002 78.2)"
+        ]
+      },
+      "dark-border": {
+        "role": "neutral",
+        "displayName": "Dark Border",
+        "canonical": "oklch(33.8% 0.008 75.3)",
+        "tonalRamp": [
+          "oklch(15.0% 0.005 75.3)",
+          "oklch(26.0% 0.006 75.3)",
+          "oklch(37.0% 0.008 75.3)",
+          "oklch(49.0% 0.008 75.3)",
+          "oklch(60.0% 0.008 75.3)",
+          "oklch(72.0% 0.007 75.3)",
+          "oklch(84.0% 0.005 75.3)",
+          "oklch(95.0% 0.002 75.3)"
+        ]
+      },
+      "dark-text": {
+        "role": "neutral",
+        "displayName": "Dark Text",
+        "canonical": "oklch(94.1% 0.009 84.6)",
+        "tonalRamp": [
+          "oklch(15.0% 0.005 84.6)",
+          "oklch(26.0% 0.007 84.6)",
+          "oklch(37.0% 0.009 84.6)",
+          "oklch(49.0% 0.009 84.6)",
+          "oklch(60.0% 0.009 84.6)",
+          "oklch(72.0% 0.008 84.6)",
+          "oklch(84.0% 0.005 84.6)",
+          "oklch(95.0% 0.003 84.6)"
+        ]
+      },
+      "dark-text-muted": {
+        "role": "neutral",
+        "displayName": "Dark Text Muted",
+        "canonical": "oklch(76.2% 0.014 82.4)",
+        "tonalRamp": [
+          "oklch(15.0% 0.008 82.4)",
+          "oklch(26.0% 0.011 82.4)",
+          "oklch(37.0% 0.014 82.4)",
+          "oklch(49.0% 0.014 82.4)",
+          "oklch(60.0% 0.014 82.4)",
+          "oklch(72.0% 0.012 82.4)",
+          "oklch(84.0% 0.008 82.4)",
+          "oklch(95.0% 0.004 82.4)"
+        ]
+      },
+      "dark-accent": {
+        "role": "primary",
+        "displayName": "Dark Accent",
+        "canonical": "oklch(72.8% 0.152 55.5)",
+        "tonalRamp": [
+          "oklch(15.0% 0.091 55.5)",
+          "oklch(26.0% 0.122 55.5)",
+          "oklch(37.0% 0.152 55.5)",
+          "oklch(49.0% 0.152 55.5)",
+          "oklch(60.0% 0.152 55.5)",
+          "oklch(72.0% 0.137 55.5)",
+          "oklch(84.0% 0.091 55.5)",
+          "oklch(95.0% 0.046 55.5)"
+        ]
+      },
+      "dark-on-accent": {
+        "role": "neutral",
+        "displayName": "Dark On Accent",
+        "canonical": "oklch(20.1% 0.004 84.6)",
+        "tonalRamp": [
+          "oklch(15.0% 0.003 84.6)",
+          "oklch(26.0% 0.003 84.6)",
+          "oklch(37.0% 0.004 84.6)",
+          "oklch(49.0% 0.004 84.6)",
+          "oklch(60.0% 0.004 84.6)",
+          "oklch(72.0% 0.004 84.6)",
+          "oklch(84.0% 0.003 84.6)",
+          "oklch(95.0% 0.001 84.6)"
+        ]
+      },
+      "dark-success": {
+        "role": "status",
+        "displayName": "Dark Success",
+        "canonical": "oklch(79.2% 0.107 151.2)",
+        "tonalRamp": [
+          "oklch(15.0% 0.064 151.2)",
+          "oklch(26.0% 0.086 151.2)",
+          "oklch(37.0% 0.107 151.2)",
+          "oklch(49.0% 0.107 151.2)",
+          "oklch(60.0% 0.107 151.2)",
+          "oklch(72.0% 0.096 151.2)",
+          "oklch(84.0% 0.064 151.2)",
+          "oklch(95.0% 0.032 151.2)"
+        ]
+      },
+      "dark-danger": {
+        "role": "status",
+        "displayName": "Dark Danger",
+        "canonical": "oklch(76.0% 0.116 24.7)",
+        "tonalRamp": [
+          "oklch(15.0% 0.070 24.7)",
+          "oklch(26.0% 0.093 24.7)",
+          "oklch(37.0% 0.116 24.7)",
+          "oklch(49.0% 0.116 24.7)",
+          "oklch(60.0% 0.116 24.7)",
+          "oklch(72.0% 0.104 24.7)",
+          "oklch(84.0% 0.070 24.7)",
+          "oklch(95.0% 0.035 24.7)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The one large score."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Name on a hero photo."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Page heading."
+      },
+      "section": {
+        "displayName": "Section",
+        "purpose": "Headings inside a page."
+      },
+      "item": {
+        "displayName": "Item",
+        "purpose": "Names in lists and cards."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running text."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Metadata, hints, field labels."
+      }
+    },
+    "shadows": [
+      {
+        "name": "field-focus",
+        "value": "0 2px 0 0 var(--color-accent), 0 0 0 1px var(--color-accent)",
+        "purpose": "Focused text input."
+      }
+    ],
+    "motion": [
+      {
+        "name": "duration-quick",
+        "value": "120ms",
+        "purpose": "Press, hover, page fade out."
+      },
+      {
+        "name": "duration-base",
+        "value": "220ms",
+        "purpose": "State changes, page rise."
+      },
+      {
+        "name": "duration-slow",
+        "value": "800ms",
+        "purpose": "Photo zoom on hover, busy and waiting loops."
+      },
+      {
+        "name": "easing-out",
+        "value": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "purpose": "All easing."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone-plates",
+        "value": "40rem"
+      },
+      {
+        "name": "desktop",
+        "value": "60rem"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one main action.",
+      "html": "<button class=\"ds-btn\">Rate this dish</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:8px 24px;border:1px solid var(--color-accent,#a64a08);border-radius:999px;font:700 1rem/1.3 'Noto Sans Georgian',system-ui,sans-serif;cursor:pointer;transition:filter 120ms cubic-bezier(.2,.8,.2,1),transform 120ms cubic-bezier(.2,.8,.2,1);background:var(--color-accent,#a64a08);color:var(--color-on-accent,#fff)}.ds-btn:hover{filter:brightness(1.08)}.ds-btn:active{transform:scale(.98)}.ds-btn:focus-visible{outline:2px solid var(--color-accent,#a64a08);outline-offset:2px}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Any other action.",
+      "html": "<button class=\"ds-btn2\">Add a dish</button>",
+      "css": ".ds-btn2{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:8px 24px;border:1px solid var(--color-accent,#a64a08);border-radius:999px;font:700 1rem/1.3 'Noto Sans Georgian',system-ui,sans-serif;cursor:pointer;transition:filter 120ms cubic-bezier(.2,.8,.2,1),transform 120ms cubic-bezier(.2,.8,.2,1);background:var(--color-surface,#fff);color:var(--color-text,#1b1a18);border-color:var(--color-border,#dedbd5)}.ds-btn2:hover{filter:brightness(1.08)}.ds-btn2:active{transform:scale(.98)}.ds-btn2:focus-visible{outline:2px solid var(--color-accent,#a64a08);outline-offset:2px}"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Labelled field.",
+      "html": "<label class=\"ds-field\">Name<input class=\"ds-input\" placeholder=\"Khachapuri\"></label>",
+      "css": ".ds-field{display:flex;flex-direction:column;gap:4px;font:700 .875rem/1.5 'Noto Sans Georgian',system-ui,sans-serif;color:var(--color-text,#1b1a18)}.ds-input{min-height:48px;padding:12px 16px;border:1px solid var(--color-border,#dedbd5);border-radius:8px;background:var(--color-surface,#fff);color:inherit;font:400 1rem 'Noto Sans Georgian',system-ui,sans-serif}.ds-input:hover{border-color:var(--color-text-muted,#5e5a53)}.ds-input:focus-visible{outline:none;border-color:var(--color-accent,#a64a08);box-shadow:0 2px 0 0 var(--color-accent,#a64a08),0 0 0 1px var(--color-accent,#a64a08)}"
+    },
+    {
+      "name": "Filter Chips",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Filters as links; current one filled with ink.",
+      "html": "<div class=\"ds-chips\"><a class=\"ds-chip\" href=\"#\" aria-current=\"true\">All</a><a class=\"ds-chip\" href=\"#\">Cafes</a></div>",
+      "css": ".ds-chips{display:flex;gap:8px;font:400 1rem 'Noto Sans Georgian',system-ui,sans-serif}.ds-chip{padding:8px 16px;border:1px solid var(--color-border,#dedbd5);border-radius:999px;color:var(--color-text,#1b1a18);text-decoration:none}.ds-chip:hover{border-color:var(--color-text-muted,#5e5a53)}.ds-chip[aria-current]{background:var(--color-text,#1b1a18);border-color:var(--color-text,#1b1a18);color:var(--color-background,#f6f5f2)}.ds-chip:focus-visible{outline:2px solid var(--color-accent,#a64a08);outline-offset:2px}"
+    },
+    {
+      "name": "Dish Without Photo",
+      "kind": "card",
+      "description": "Name and score under a rule, no fake picture.",
+      "html": "<a class=\"ds-plain\" href=\"#\"><span class=\"ds-words\"><span class=\"ds-name\">Adjarian khachapuri</span><span class=\"ds-score\">8.7</span></span><span class=\"ds-meta\">4 ratings</span></a>",
+      "css": ".ds-plain{display:flex;flex-direction:column;gap:8px;padding-top:16px;border-top:1px solid var(--color-border,#dedbd5);color:var(--color-text,#1b1a18);text-decoration:none;transition:transform 220ms cubic-bezier(.2,.8,.2,1)}.ds-plain:hover{transform:translateY(-4px)}.ds-plain:active{transform:scale(.99)}.ds-plain:focus-visible{outline:2px solid var(--color-accent,#a64a08);outline-offset:2px}.ds-words{display:flex;justify-content:space-between;gap:16px}.ds-name{font:700 1.25rem/1.3 'Noto Serif Georgian',serif}.ds-score{font:700 1.75rem/1 'Noto Serif Georgian',serif;color:var(--color-accent,#a64a08);font-variant-numeric:tabular-nums}.ds-meta{font:400 .875rem 'Noto Sans Georgian',system-ui,sans-serif;color:var(--color-text-muted,#5e5a53)}"
+    },
+    {
+      "name": "Diary Row",
+      "kind": "custom",
+      "description": "A visit as a row under a hairline rule.",
+      "html": "<div class=\"ds-row\"><span class=\"ds-day\">14</span><span class=\"ds-what\">Khinkali</span><span class=\"ds-val\">9</span></div>",
+      "css": ".ds-row{display:grid;grid-template-columns:36px 1fr auto;gap:12px;padding:16px 0;border-bottom:1px solid var(--color-border,#dedbd5);color:var(--color-text,#1b1a18)}.ds-day{font:400 1.75rem/1 'Noto Serif Georgian',serif;color:var(--color-text-muted,#5e5a53)}.ds-what{font:700 1.25rem/1.3 'Noto Serif Georgian',serif}.ds-val{font:700 2.75rem/1 'Noto Serif Georgian',serif;color:var(--color-accent,#a64a08)}"
+    },
+    {
+      "name": "Phone Tab Bar",
+      "kind": "nav",
+      "description": "Bottom navigation on phones.",
+      "html": "<nav class=\"ds-nav\"><a href=\"#\" aria-current=\"page\">Search</a><a href=\"#\">Nearby</a><a class=\"ds-rate\" href=\"#\">Rate</a></nav>",
+      "css": ".ds-nav{display:flex;justify-content:space-around;padding:4px 4px 8px;border-top:1px solid var(--color-border,#dedbd5);background:var(--color-surface,#fff);font:400 .875rem 'Noto Sans Georgian',system-ui,sans-serif}.ds-nav a{padding:4px;color:var(--color-text-muted,#5e5a53);text-decoration:none}.ds-nav a:hover,.ds-nav a[aria-current]{color:var(--color-text,#1b1a18)}.ds-nav a:active{transform:scale(.95)}.ds-nav a:focus-visible{outline:2px solid var(--color-accent,#a64a08);outline-offset:2px}.ds-nav a.ds-rate{color:var(--color-accent,#a64a08);font-weight:700}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The photo diary",
+    "overview": "Warm-neutral ground in both themes, one orange accent, large rounded photos and large serif scores. A dish, its score, the number of ratings and its price are read at a glance. It is a diary, not a delivery app: the page is not a wall of cards.\n\nSource of truth for values is `packages/tokens/src` (primitives, semantic, css). Web uses the generated CSS variables through CSS Modules.",
+    "keyCharacteristics": [
+      "The photo is the stage; name and score stand on it over a bottom scrim.",
+      "Flat surfaces separated by hairline rules and tone, not shadows.",
+      "Phones and desktop are each laid out on purpose.",
+      "Georgian and English are equal."
+    ],
+    "rules": [
+      {
+        "name": "The One Orange Rule",
+        "body": "Orange is the only accent; success and danger are status, not decoration.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Themes Rule",
+        "body": "The system setting decides unless the reader picked a theme; then `data-theme` on `<html>`, read from a cookie, wins. Every colour is a semantic token so both themes follow.",
+        "section": "colors"
+      },
+      {
+        "name": "The Names and Scores Rule",
+        "body": "Names, scores, headings, prices and what a person wrote are serif. Controls and metadata are sans. Numbers that compare use tabular figures.",
+        "section": "typography"
+      },
+      {
+        "name": "The Heading Order Rule",
+        "body": "Section headings are smaller than the page title and larger than item titles. The dish page's three verdict labels (price, worth it, spread) are the built exception: muted 1rem sans over a large value.",
+        "section": "typography"
+      },
+      {
+        "name": "The Rows Not Cards Rule",
+        "body": "Reviews, diary entries, places, nearby results and branches are rows under hairline rules. Do not give each row a panel.",
+        "section": "layout"
+      },
+      {
+        "name": "The Photo Or Row Rule",
+        "body": "A dish with a photo is a picture card in a grid. A dish without one gets no fake picture: name and score under a top rule. Home and city pages put the two in separate grids.",
+        "section": "layout"
+      },
+      {
+        "name": "The Three Ratings Rule",
+        "body": "An average is shown, and a dish is called highest rated, only with 3 or more ratings. Below that, say how many ratings there are. The API enforces it.",
+        "section": "layout"
+      },
+      {
+        "name": "The One Arrival Rule",
+        "body": "The only arrival motion is the page transition (old fades, new rises `sm`). Links typed `filter` skip it. Everything else moves only in response to a press, hover or state change. No scroll-reveal.",
+        "section": "components"
+      }
+    ],
+    "dos": [
+      "**Do** use semantic variables (`var(--color-text)`, `var(--space-md)`); add a value to `packages/tokens` when one is missing.",
+      "**Do** show how many ratings stand behind every average.",
+      "**Do** put all visible text in both `ka.json` and `en.json`.",
+      "**Do** compose every class needed: a CSS `composes` chain stops after one step in Turbopack.",
+      "**Do** carry data-driven sizes in SVG attributes or native elements such as `meter`.",
+      "**Do** record where any picture came from. The app ships no raster assets of its own; photos are user uploads. The local demo photos in `.data/demo-photos` are gitignored stand-ins, with sources listed in `SOURCES.txt` there; their licences have not been independently verified."
+    ],
+    "donts": [
+      "**Don't** use inline `style=` attributes; the content security policy blocks them.",
+      "**Don't** fade content in on scroll, or animate anything on arrival beyond the page transition.",
+      "**Don't** wrap list rows in panels.",
+      "**Don't** add a second accent.",
+      "**Don't** invent a picture for a dish that has none."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "df678432a0599f3f16fad57adc593c2df26a0c3b680fbaf6fb2c51de321c78a1"
+  }
+}

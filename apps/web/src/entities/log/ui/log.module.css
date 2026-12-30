@@ -1,27 +1,66 @@
-.ratings {
+/* A review in a list: the score leads, the words are the body. */
+.card {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-sm);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-ms);
+  min-width: 0;
 }
 
-.rating {
+.card p,
+.card .photos {
+  margin: 0;
+}
+
+.head {
   display: flex;
   align-items: center;
-  gap: var(--space-xs);
-  padding: var(--space-sm);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  cursor: pointer;
+  gap: var(--space-md);
 }
 
-.rating:has(input:checked) {
-  border-color: var(--color-accent);
-  font-weight: bold;
+.who {
+  display: flex;
+  flex-direction: column;
 }
 
-.score {
+.when {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  text-decoration: none;
+  text-underline-offset: 0.2em;
+}
+
+.when:hover {
+  text-decoration: underline;
+}
+
+.subject {
+  color: var(--color-text-muted);
+}
+
+.subject a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+.subject a + a {
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-lg);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.card .review {
+  max-width: 65ch;
+  font-family: var(--font-display), var(--font-sans), serif;
   font-size: var(--font-size-lg);
-  font-weight: bold;
 }
 
 /* Plain text, with the line breaks the author typed. */
@@ -49,6 +88,7 @@
 }
 
 .image {
+  display: block;
   width: calc(var(--space-xl) * 4);
   height: calc(var(--space-xl) * 4);
   border-radius: var(--radius-md);
@@ -91,4 +131,176 @@
 .compact .image {
   width: calc(var(--space-xl) * 5);
   height: calc(var(--space-xl) * 5);
+}
+
+/* Choosing photos. */
+.picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-ms);
+}
+
+.picker p {
+  margin: 0;
+}
+
+.pickerLabel {
+  font-family: var(--font-display), serif;
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+}
+
+.thumbs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.thumb {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  animation: enter var(--duration-base) var(--easing-out) both;
+}
+
+.thumbImage {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+.remove {
+  position: absolute;
+  top: var(--space-xs);
+  right: var(--space-xs);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-xxl);
+  height: var(--space-xxl);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-scrim);
+  color: var(--color-on-photo);
+  cursor: pointer;
+  transition: transform var(--duration-quick) var(--easing-out);
+}
+
+.remove:active {
+  transform: scale(0.92);
+}
+
+.drop,
+.dropOver,
+.dropFull {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-height: 9rem;
+  padding: var(--space-lg);
+  border: 1px dashed var(--color-text-muted);
+  border-radius: var(--radius-lg);
+  text-align: center;
+  transition:
+    border-color var(--duration-quick) var(--easing-out),
+    background-color var(--duration-quick) var(--easing-out),
+    transform var(--duration-quick) var(--easing-out);
+}
+
+.drop:hover,
+.drop:focus-within {
+  border-color: var(--color-accent);
+  background: var(--color-surface);
+}
+
+.drop:focus-within {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.dropOver {
+  border-color: var(--color-accent);
+  background: var(--color-surface);
+  transform: scale(1.01);
+}
+
+.dropFull {
+  min-height: 0;
+  border-color: var(--color-border);
+  color: var(--color-text-muted);
+}
+
+.dropTitle {
+  font-weight: 700;
+}
+
+.dropNote {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.file {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.file:disabled {
+  cursor: default;
+}
+
+.icon {
+  width: var(--space-lg);
+  height: var(--space-lg);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* A photo marked for removal, on the edit screen. */
+.gone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  aspect-ratio: 1;
+  margin: 0;
+  padding: var(--space-sm);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-lg);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  text-align: center;
+}
+
+.kept {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  animation: enter var(--duration-base) var(--easing-out) both;
+}
+
+.kept img {
+  border-radius: var(--radius-lg);
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
 }

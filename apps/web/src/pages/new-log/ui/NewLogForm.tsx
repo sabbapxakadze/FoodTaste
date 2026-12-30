@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useId, useState } from 'react';
 import {
   FailedPhotos,
+  formStyles,
   LOG_FIELDS,
   LogFields,
   newLogSchema,
@@ -104,51 +105,62 @@ function Form({ place, closed, branches, dishes, dish }: Props) {
   if (saved) return <FailedPhotos logId={saved.id} failed={saved.failed} />;
 
   return (
-    <form {...formProps} id={formId} className={styles.stack}>
+    <form {...formProps} id={formId} className={formStyles.form}>
       <FormAlert errors={errors} fields={[...LOG_FIELDS, 'branchId']} />
-      {branches.length > 1 && (
-        <SelectField
-          label={t('branch')}
-          name="branchId"
-          value={branchId}
-          onChange={(event) => setBranchId(event.target.value)}
-          error={errors.fields.branchId}
-        >
-          <option value="">{t('chooseBranch')}</option>
-          {branches.map((branch) => (
-            <option key={branch.id} value={branch.id}>
-              {localAddress(branch, locale).text ||
-                `${branch.lat.toFixed(4)}, ${branch.lng.toFixed(4)}`}
-              {branch.status === 'closed' && ` (${tPlaces('closed')})`}
-            </option>
-          ))}
-        </SelectField>
-      )}
-      <SelectField label={t('dish')} name="dishSlug" defaultValue={dish ?? ''}>
-        <option value="">{t('wholePlace')}</option>
-        {dishes.map((entry) => (
-          <option key={entry.slug} value={entry.slug}>
-            {localName(entry, locale).text}
-          </option>
-        ))}
-      </SelectField>
-      {!closed && (
-        <Link
-          className={styles.link}
-          href={`/places/${place}/dishes/new?from=log`}
-          onClick={keepDraft}
-        >
-          {t('addDish')}
-        </Link>
-      )}
-      <LogFields errors={errors} currency={currency} />
-      <PhotoPicker files={files} onChange={setFiles} />
-      <p className={styles.hint} role="status">
-        {pending && uploading > 0 && tPhotos('uploading', { number: uploading, total: files.length })}
-      </p>
-      <SubmitButton pending={pending || done} ready={ready}>
-        {t('submit')}
-      </SubmitButton>
+      <LogFields
+        errors={errors}
+        currency={currency}
+        before={
+          <div className={styles.stack}>
+            {branches.length > 1 && (
+              <SelectField
+                label={t('branch')}
+                name="branchId"
+                value={branchId}
+                onChange={(event) => setBranchId(event.target.value)}
+                error={errors.fields.branchId}
+              >
+                <option value="">{t('chooseBranch')}</option>
+                {branches.map((branch) => (
+                  <option key={branch.id} value={branch.id}>
+                    {localAddress(branch, locale).text ||
+                      `${branch.lat.toFixed(4)}, ${branch.lng.toFixed(4)}`}
+                    {branch.status === 'closed' && ` (${tPlaces('closed')})`}
+                  </option>
+                ))}
+              </SelectField>
+            )}
+            <SelectField label={t('dish')} name="dishSlug" defaultValue={dish ?? ''}>
+              <option value="">{t('wholePlace')}</option>
+              {dishes.map((entry) => (
+                <option key={entry.slug} value={entry.slug}>
+                  {localName(entry, locale).text}
+                </option>
+              ))}
+            </SelectField>
+            {!closed && (
+              <Link
+                className={styles.link}
+                href={`/places/${place}/dishes/new?from=log`}
+                onClick={keepDraft}
+              >
+                {t('addDish')}
+              </Link>
+            )}
+          </div>
+        }
+        photos={<PhotoPicker files={files} onChange={setFiles} />}
+      />
+      <div className={formStyles.save}>
+        <p className={styles.hint} role="status">
+          {pending &&
+            uploading > 0 &&
+            tPhotos('uploading', { number: uploading, total: files.length })}
+        </p>
+        <SubmitButton pending={pending || done} ready={ready}>
+          {t('submit')}
+        </SubmitButton>
+      </div>
     </form>
   );
 }

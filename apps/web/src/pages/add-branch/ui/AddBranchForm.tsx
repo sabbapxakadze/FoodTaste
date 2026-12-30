@@ -63,26 +63,35 @@ function Form({ place, cities, initial }: Props) {
   if (!city) return <p>{t('noCities')}</p>;
 
   return (
-    <form {...formProps} className={styles.stack}>
+    <form {...formProps} className={styles.split}>
       <FormAlert errors={errors} fields={FIELDS} />
-      <SelectField
-        label={t('city')}
-        name="city"
-        value={cityKey(city)}
-        onChange={(event) => setKey(event.target.value)}
-      >
-        {cities.map((c) => (
-          <option key={cityKey(c)} value={cityKey(c)}>
-            {localName(c, locale).text}
-          </option>
-        ))}
-      </SelectField>
-      <TextField label={t('addressKa')} name="addressKa" lang="ka" maxLength={120} error={errors.fields.addressKa} />
-      <TextField label={t('addressEn')} name="addressEn" lang="en" maxLength={120} error={errors.fields.addressEn} />
-      <LocationFields key={cityKey(city)} city={city} errors={errors.fields} />
-      <SubmitButton pending={pending} ready={ready}>
-        {t('submit')}
-      </SubmitButton>
+      <div className={styles.splitMain}>
+        <fieldset className={styles.group}>
+          <legend>{t('addressGroup')}</legend>
+          <SelectField
+            label={t('city')}
+            name="city"
+            value={cityKey(city)}
+            onChange={(event) => setKey(event.target.value)}
+          >
+            {cities.map((c) => (
+              <option key={cityKey(c)} value={cityKey(c)}>
+                {localName(c, locale).text}
+              </option>
+            ))}
+          </SelectField>
+          <TextField label={t('addressKa')} name="addressKa" lang="ka" maxLength={120} error={errors.fields.addressKa} />
+          <TextField label={t('addressEn')} name="addressEn" lang="en" maxLength={120} error={errors.fields.addressEn} />
+        </fieldset>
+      </div>
+      <div className={styles.splitSide}>
+        <LocationFields key={cityKey(city)} city={city} errors={errors.fields} />
+      </div>
+      <div className={styles.splitEnd}>
+        <SubmitButton pending={pending} ready={ready}>
+          {t('submit')}
+        </SubmitButton>
+      </div>
     </form>
   );
 }

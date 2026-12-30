@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { ApiError } from '../../common/errors.js';
 import type { Executor } from '../../infra/database.js';
 import { PlacesRepository } from './places.repository.js';
+import { namesOf } from './presenters.js';
 
 /** What other modules may ask about places, branches and dishes. */
 @Injectable()
@@ -15,6 +16,34 @@ export class PlaceLookupService {
       branchIds: this.repository.shownBranchIds(),
       dishIds: this.repository.shownDishIds(),
     };
+  }
+
+  /** For filtering in a query: the dishes a list may name, everywhere or in one city. */
+  listedDishIds(cityId?: string) {
+    return this.repository.listedDishIds(cityId);
+  }
+
+  /** For filtering in a query: the shown branches of one city. */
+  branchIdsIn(cityId: string) {
+    return this.repository.shownBranchIds(cityId);
+  }
+
+  /**
+   * Names for a list of dishes, each with a city where its place has a shown branch (in the asked
+   * city, if one is), so that it has a web address. In no particular order.
+   */
+  async dishAddresses(dishIds: string[], cityId?: string) {
+    const rows = await this.repository.dishesWithPlaces(dishIds);
+    const branches = await this.repository.branchesOf(
+      rows.map((row) => row.place.id),
+      cityId === undefined ? undefined : [cityId],
+    );
+    return rows.flatMap(({ dish, place }) => {
+      // Open branches come first.
+      const branch = branches.find((entry) => entry.placeId === place.id);
+      if (!branch) return [];
+      return [{ dishId: dish.id, dish: namesOf(dish), place: namesOf(place), cityId: branch.cityId }];
+    });
   }
 
   /** The branch someone visited, and the dish if they name one. Both must belong together. */

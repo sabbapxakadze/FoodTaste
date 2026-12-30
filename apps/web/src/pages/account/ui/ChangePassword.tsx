@@ -6,7 +6,8 @@ import { useState } from 'react';
 import { api } from '../../../shared/api';
 import { Link } from '../../../shared/i18n';
 import { useForm, useHydrated } from '../../../shared/lib';
-import { FormAlert, PasswordField, styles, SubmitButton } from '../../../shared/ui';
+import { FormAlert, Icon, PasswordField, styles, SubmitButton } from '../../../shared/ui';
+import own from './Account.module.css';
 
 const FIELDS = ['currentPassword', 'newPassword'];
 
@@ -35,7 +36,7 @@ export function ChangePassword({ me }: { me: MeResponse }) {
   });
 
   return (
-    <section className={styles.section}>
+    <section className={own.section}>
       <h2 className={styles.heading}>{t('title')}</h2>
       {me.hasPassword ? (
         <form {...formProps} className={styles.stack} onChange={() => setDone(false)}>
@@ -55,11 +56,18 @@ export function ChangePassword({ me }: { me: MeResponse }) {
             error={errors.fields.newPassword}
             newPassword
           />
-          <SubmitButton pending={pending} ready={ready}>
-            {t('submit')}
-          </SubmitButton>
-          <p className={done ? styles.notice : undefined} role="status">
-            {done && t('done')}
+          <div className={styles.actions}>
+            <SubmitButton pending={pending} ready={ready}>
+              {t('submit')}
+            </SubmitButton>
+          </div>
+          <p className={done ? own.done : own.quietStatus} role="status">
+            {done && (
+              <>
+                <Icon name="check" />
+                {t('done')}
+              </>
+            )}
           </p>
         </form>
       ) : (

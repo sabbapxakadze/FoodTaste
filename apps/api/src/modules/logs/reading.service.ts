@@ -1,6 +1,13 @@
 import { Injectable } from '@nestjs/common';
-import type { DishRatingSummary, Log, LogList, PlaceScores, PublicProfile } from '@foodtaste/contracts';
-import { and, eq, isNull, type SQL } from 'drizzle-orm';
+import type {
+  DishRatingSummary,
+  Highlights,
+  Log,
+  LogList,
+  PlaceScores,
+  PublicProfile,
+} from '@foodtaste/contracts';
+import { and, eq, inArray, isNull, type SQL } from 'drizzle-orm';
 import { ApiError } from '../../common/errors.js';
 import { logs } from '../../infra/schema.js';
 import { GeoService } from '../geo/geo.service.js';
@@ -12,6 +19,7 @@ import { ScoresService } from './scores.service.js';
 import { VisibilityService } from './visibility.service.js';
 
 const PAGE_SIZE = 20;
+const HIGHLIGHTS = 12;
 
 const encodeCursor = ({ visitedOn, id }: After) =>
   Buffer.from(`${visitedOn}|${id}`).toString('base64url');
@@ -84,6 +92,80 @@ export class ReadingService {
   async ofDish(slug: string, dishSlug: string, cursor: string | undefined) {
     const dish = await this.requireDish(slug, dishSlug);
     return this.publicPage(eq(logs.dishId, dish.id), cursor);
+  }
+
+  /** The best dishes and the newest logs, everywhere or in one city. */
+  async highlights(where?: { country: string; city: string }): Promise<Highlights> {
+    const city = where && (await this.geo.find(where.country, where.city));
+    if (where && !city) throw new ApiError('not_found');
+    const inCity = city && inArray(logs.branchId, this.places.branchIdsIn(city.id));
+    const [topDishes, recent, placePhotos] = await Promise.all([
+      this.topDishes(city?.id),
+      this.repository
+        .page(and(inCity, publicOnly(this.visibility.current())), undefined, HIGHLIGHTS)
+        .then((rows) => this.views(rows, false)),
+      city ? this.placePhotos(city.id, inCity) : [],
+    ]);
+    return { topDishes, recent, placePhotos };
+  }
+
+  private async placePhotos(
+    cityId: string,
+    inCity: SQL | undefined,
+  ): Promise<Highlights['placePhotos']> {
+    const rows = await this.repository.newestPlacePhotos(
+      and(inCity, publicOnly(this.visibility.current())),
+    );
+    // Hidden places and dishes have no address, so their pictures drop out here.
+    const addresses = await this.places.dishAddresses(
+      rows.map((row) => row.dishId!),
+      cityId,
+    );
+    return rows.flatMap(({ dishId, id, width, height }) => {
+      const found = addresses.find((entry) => entry.dishId === dishId);
+      if (!found) return [];
+      return [
+        {
+          placeSlug: found.place.slug,
+          photo: { id, width, height, url: this.media.url(id, false) },
+        },
+      ];
+    });
+  }
+
+  private async topDishes(cityId: string | undefined): Promise<Highlights['topDishes']> {
+    const top = await this.scores.topDishes(this.places.listedDishIds(cityId), HIGHLIGHTS);
+    const ids = top.map((entry) => entry.dishId);
+    const [addresses, photos, cities] = await Promise.all([
+      this.places.dishAddresses(ids, cityId),
+      this.repository.newestDishPhotos(ids, publicOnly(this.visibility.current())),
+      this.geo.all(),
+    ]);
+    // In the order of the scores.
+    return top.flatMap(({ dishId, score }) => {
+      const found = addresses.find((entry) => entry.dishId === dishId);
+      // Gone since the first query.
+      if (!found) return [];
+      const city = cities.find((entry) => entry.id === found.cityId)!;
+      const photo = photos.find((entry) => entry.dishId === dishId);
+      return [
+        {
+          place: found.place,
+          dish: found.dish,
+          countryCode: city.countryCode,
+          citySlug: city.slug,
+          score,
+          photo: photo
+            ? {
+                id: photo.id,
+                width: photo.width,
+                height: photo.height,
+                url: this.media.url(photo.id, false),
+              }
+            : null,
+        },
+      ];
+    });
   }
 
   async dishSummary(slug: string, dishSlug: string): Promise<DishRatingSummary> {

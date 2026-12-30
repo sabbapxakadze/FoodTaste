@@ -12,19 +12,3 @@
   padding: var(--space-lg) 0;
   border-top: 1px solid var(--color-border);
 }
-
-/* Where the browser can, each review arrives as it is scrolled to. */
-@supports (animation-timeline: view()) {
-  .card {
-    animation: arrive linear both;
-    animation-timeline: view();
-    animation-range: entry 0% entry 60%;
-  }
-}
-
-@keyframes arrive {
-  from {
-    opacity: 0.2;
-    transform: translateY(var(--space-lg));
-  }
-}

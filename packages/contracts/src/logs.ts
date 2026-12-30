@@ -173,3 +173,24 @@ export type HideRequest = z.infer<typeof hideRequestSchema>;
 export type PhotoType = (typeof PHOTO_TYPES)[number];
 /** Answer to adding a log. */
 export type CreatedLogResponse = { id: string };
+
+/** What a city (or everywhere) is eating: for the home and city pages. */
+export const highlightsSchema = z.object({
+  /** Best first, by the weighted score, so one 10 does not beat many 9s. */
+  topDishes: z.array(
+    z.object({
+      place: z.object({ slug: z.string(), ...names }),
+      dish: z.object({ slug: z.string(), ...names }),
+      countryCode: z.string(),
+      citySlug: z.string(),
+      score: scoreSchema,
+      /** The newest public photo of the dish, if any. */
+      photo: logPhotoSchema.nullable(),
+    }),
+  ),
+  /** The newest public logs. */
+  recent: z.array(logSchema),
+  /** One picture for each place of the city that has one. Empty when no city was asked for. */
+  placePhotos: z.array(z.object({ placeSlug: z.string(), photo: logPhotoSchema })),
+});
+export type Highlights = z.infer<typeof highlightsSchema>;

@@ -8,10 +8,12 @@ import { useSession } from '../../../entities/session';
 import { api } from '../../../shared/api';
 import { Link, useRouter } from '../../../shared/i18n';
 import { safeNext, useForm, useHydrated } from '../../../shared/lib';
-import { FormAlert, Page, PasswordField, styles, SubmitButton, TextField } from '../../../shared/ui';
+import { AuthShell, FormAlert, PasswordField, styles, SubmitButton, TextField } from '../../../shared/ui';
+import own from './LoginPage.module.css';
 
 export function LoginPage() {
   const t = useTranslations('Login');
+  const tAuth = useTranslations('Auth');
   const locale = useLocale();
   const router = useRouter();
   const params = useSearchParams();
@@ -47,7 +49,7 @@ export function LoginPage() {
   });
 
   return (
-    <Page title={t('title')}>
+    <AuthShell tab="login" title={t('title')}>
       {params?.has('registered') && (
         <p className={styles.notice} role="status">
           {t('registered')}
@@ -87,6 +89,9 @@ export function LoginPage() {
           error={errors.fields.email}
         />
         <PasswordField label={t('password')} name="password" error={errors.fields.password} />
+        <Link className={`${styles.link} ${own.forgot}`} href="/forgot-password">
+          {t('forgot')}
+        </Link>
         <SubmitButton pending={pending} ready={ready}>
           {t('submit')}
         </SubmitButton>
@@ -94,17 +99,13 @@ export function LoginPage() {
 
       {google && (
         // A plain link on purpose: the whole page goes to Google.
-        <a className={styles.secondary} href={api.googleStartUrl(locale as 'ka' | 'en')}>
-          {t('google')}
-        </a>
+        <div className={own.other}>
+          <p className={own.or}>{tAuth('or')}</p>
+          <a className={styles.secondary} href={api.googleStartUrl(locale as 'ka' | 'en')}>
+            {t('google')}
+          </a>
+        </div>
       )}
-
-      <Link className={styles.link} href="/forgot-password">
-        {t('forgot')}
-      </Link>
-      <Link className={styles.link} href="/register">
-        {t('register')}
-      </Link>
-    </Page>
+    </AuthShell>
   );
 }

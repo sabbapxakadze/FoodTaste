@@ -6,7 +6,7 @@ import { useState, type MouseEvent } from 'react';
 import { PlaceItem } from '../../../entities/place';
 import { api, ApiError, type ApiErrorCode } from '../../../shared/api';
 import { Link } from '../../../shared/i18n';
-import { styles, useErrorText } from '../../../shared/ui';
+import { CardGrid, styles, useErrorText } from '../../../shared/ui';
 
 /**
  * "Load more" is a real link to the next page, for search engines and for before scripts run.
@@ -17,11 +17,14 @@ export function PlaceList({
   city,
   category,
   first,
+  photos,
 }: {
   country: string;
   city: string;
   category?: PlaceCategory;
   first: Places;
+  /** Paths of pictures by place slug, for the places that have one. */
+  photos: Record<string, string>;
 }) {
   const t = useTranslations('CityPage');
   const errorText = useErrorText();
@@ -46,7 +49,7 @@ export function PlaceList({
     }
   }
 
-  if (list.data.length === 0) return <p>{t('empty')}</p>;
+  if (list.data.length === 0) return <p className={styles.empty}>{t('empty')}</p>;
 
   const query = new URLSearchParams({
     ...(category && { category }),
@@ -55,11 +58,17 @@ export function PlaceList({
 
   return (
     <>
-      <ul className={styles.list}>
+      <CardGrid>
         {list.data.map((place) => (
-          <PlaceItem key={place.slug} place={place} country={country} city={city} />
+          <PlaceItem
+            key={place.slug}
+            place={place}
+            country={country}
+            city={city}
+            photo={photos[place.slug] && api.photoUrl(photos[place.slug]!)}
+          />
         ))}
-      </ul>
+      </CardGrid>
       {failed && (
         <p className={styles.alert} role="alert">
           {errorText(failed)}

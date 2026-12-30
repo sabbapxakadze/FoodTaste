@@ -1,13 +1,15 @@
 import { Controller, Get, Param, Query, Res, StreamableFile, type PipeTransform } from '@nestjs/common';
 import {
   logListQuerySchema,
+  placeListQuerySchema,
   type DishRatingSummary,
+  type Highlights,
   type LogList,
   type PlaceScores,
   type PublicProfile,
 } from '@foodtaste/contracts';
 import type { Response } from 'express';
-import type { z } from 'zod';
+import { z } from 'zod';
 import { Public } from '../../common/auth.js';
 import { ApiError } from '../../common/errors.js';
 import { IdPipe } from '../../common/id.pipe.js';
@@ -76,6 +78,30 @@ export class PlaceLogsController {
     @Query(...page) query: Page,
   ): Promise<LogList> {
     return this.reading.ofDish(place, dish, query.cursor);
+  }
+}
+
+const { country, city } = placeListQuerySchema.shape;
+/** A city is named with its country: both, or neither for everywhere. */
+const highlightsQuery = z
+  .strictObject({ country: country.optional(), city: city.optional() })
+  .superRefine((query, context) => {
+    if ((query.country === undefined) === (query.city === undefined)) return;
+    const missing = query.country === undefined ? 'country' : 'city';
+    context.addIssue({ code: 'custom', path: [missing], message: 'required' });
+  });
+
+@Public()
+@Controller('highlights')
+export class HighlightsController {
+  constructor(private readonly reading: ReadingService) {}
+
+  @Get()
+  highlights(
+    @Query(new NoNulPipe(), new ZodPipe(highlightsQuery)) query: z.output<typeof highlightsQuery>,
+  ): Promise<Highlights> {
+    const { country, city } = query;
+    return this.reading.highlights(country && city ? { country, city } : undefined);
   }
 }
 

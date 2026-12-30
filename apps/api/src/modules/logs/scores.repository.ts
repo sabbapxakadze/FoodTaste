@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, desc, eq, inArray, isNull, ne, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, inArray, isNull, ne, sql, type SQLWrapper } from 'drizzle-orm';
 import { DATABASE, type Database, type Executor } from '../../infra/database.js';
 import { dishStats, logs, placeStats } from '../../infra/schema.js';
 
@@ -94,6 +94,16 @@ export class ScoresRepository {
   async ofPlace(placeId: string) {
     const [row] = await this.db.select().from(placeStats).where(eq(placeStats.placeId, placeId));
     return row;
+  }
+
+  /** Best weighted score first, among the dishes the sub-query gives that have enough raters. */
+  topDishes(dishIds: SQLWrapper, limit: number, minRaters: number) {
+    return this.db
+      .select()
+      .from(dishStats)
+      .where(and(inArray(dishStats.dishId, dishIds), gte(dishStats.raters, minRaters)))
+      .orderBy(desc(dishStats.score), asc(dishStats.dishId))
+      .limit(limit);
   }
 
   ofDishes(dishIds: string[]) {

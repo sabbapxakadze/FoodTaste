@@ -18,3 +18,5 @@ src/build-css.ts   writes dist/tokens.css
 
 Commands: `pnpm --filter @foodtaste/tokens build` (also regenerates the CSS).
 `dev` only watches TypeScript: after changing a token, run `build` again.
+
+`data-theme="light"` or `"dark"` on `<html>` overrides the system theme.

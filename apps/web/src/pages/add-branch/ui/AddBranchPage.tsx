@@ -29,7 +29,7 @@ export async function AddBranchPage({ params, searchParams }: Props) {
   const cities = await getCities();
 
   return (
-    <Page title={t('title', { place: localName(place, await getLocale()).text })}>
+    <Page title={t('title', { place: localName(place, await getLocale()).text })} wide>
       <AddBranchForm
         place={place.slug}
         cities={cities}

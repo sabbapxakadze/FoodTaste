@@ -1,0 +1,252 @@
+/* The form for a visit. Phones first: one column, big targets under the thumb. */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+}
+
+.sheet {
+  display: grid;
+  gap: var(--space-xl);
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+  min-width: 0;
+}
+
+.score,
+.group {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.legend {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-md);
+  width: 100%;
+  margin-bottom: var(--space-ms);
+  padding: 0;
+  font-family: var(--font-display), serif;
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+}
+
+.readout {
+  display: flex;
+  justify-content: flex-end;
+  min-width: 2ch;
+  min-height: var(--font-size-display);
+  color: var(--color-accent);
+  font-size: var(--font-size-display);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.readout > span {
+  display: none;
+  animation: pop var(--duration-base) var(--easing-out);
+}
+
+.score:has(input[value='1']:checked) .readout > :nth-child(1),
+.score:has(input[value='2']:checked) .readout > :nth-child(2),
+.score:has(input[value='3']:checked) .readout > :nth-child(3),
+.score:has(input[value='4']:checked) .readout > :nth-child(4),
+.score:has(input[value='5']:checked) .readout > :nth-child(5),
+.score:has(input[value='6']:checked) .readout > :nth-child(6),
+.score:has(input[value='7']:checked) .readout > :nth-child(7),
+.score:has(input[value='8']:checked) .readout > :nth-child(8),
+.score:has(input[value='9']:checked) .readout > :nth-child(9),
+.score:has(input[value='10']:checked) .readout > :nth-child(10) {
+  display: block;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--space-sm);
+}
+
+.tile,
+.segment {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--duration-quick) var(--easing-out),
+    border-color var(--duration-quick) var(--easing-out),
+    color var(--duration-quick) var(--easing-out),
+    transform var(--duration-quick) var(--easing-out);
+}
+
+/* The real radio button covers its target, unseen. */
+.choice {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.tile {
+  min-height: var(--space-xxxl);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  font-family: var(--font-display), serif;
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.tile:hover {
+  border-color: var(--color-text-muted);
+}
+
+.tile:active,
+.segment:active {
+  transform: scale(0.95);
+}
+
+/* Every score below the chosen one fills in, like a measure. */
+.tile:has(~ .tile .choice:checked) {
+  border-color: color-mix(in srgb, var(--color-accent) 40%, var(--color-border));
+  background: color-mix(in srgb, var(--color-accent) 16%, var(--color-surface));
+}
+
+.tile:has(.choice:checked) {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  animation: pop var(--duration-base) var(--easing-out);
+}
+
+.tile:has([aria-invalid='true']) {
+  border-color: var(--color-danger);
+}
+
+.tile:has(.choice:focus-visible),
+.segment:has(.choice:focus-visible) {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.segments {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-xs);
+  padding: var(--space-xs);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+}
+
+.segment {
+  min-height: var(--space-xxl);
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-pill);
+}
+
+.segment:has(.choice:checked) {
+  background: var(--color-text);
+  color: var(--color-background);
+  font-weight: 700;
+}
+
+/* The review is written in the face it will be read in. */
+.words textarea {
+  min-height: 10rem;
+  font-family: var(--font-display), var(--font-sans), serif;
+  font-size: var(--font-size-lg);
+  resize: vertical;
+}
+
+/* Phones: the save button stays within reach, above the menu bar. */
+.save {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-xs);
+  border-radius: var(--radius-pill);
+  background: var(--color-background);
+}
+
+/* It follows the thumb only once there is a score, so it never covers the form before that. */
+form:has(input[name='rating']:checked) .save {
+  position: sticky;
+  bottom: calc(var(--space-xxxl) + var(--space-sm) + env(safe-area-inset-bottom));
+  z-index: 2;
+}
+
+.save p:empty {
+  display: none;
+}
+
+.save button {
+  min-height: var(--space-xxl);
+}
+
+.cancel {
+  align-self: center;
+  color: var(--color-text-muted);
+  text-underline-offset: 0.2em;
+}
+
+.subject {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  margin: 0;
+}
+
+.subjectName {
+  font-family: var(--font-display), serif;
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.subjectPlace {
+  color: var(--color-text-muted);
+}
+
+@media (min-width: 60rem) {
+  .form {
+    max-width: 68rem;
+  }
+
+  .sheet {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-xxxl);
+    align-items: start;
+  }
+
+  .save {
+    position: static;
+    align-self: flex-start;
+    min-width: 20rem;
+    padding: 0;
+  }
+
+  .cancel {
+    align-self: flex-start;
+  }
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.85);
+  }
+}

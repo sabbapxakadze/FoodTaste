@@ -1,9 +1,29 @@
 {
+  "Auth": {
+    "tabs": "Sign in or sign up",
+    "login": "Sign in",
+    "register": "Sign up",
+    "or": "or",
+    "headline": "A score for the dish, not only the restaurant.",
+    "rate": "Rate what you ate from 1 to 10, and say whether it was worth the price.",
+    "money": "Payment never changes a score.",
+    "visitors": "Public pages can be read without an account."
+  },
   "HomePage": {
     "tagline": "Rate the exact dish or place.",
     "description": "Find restaurants, cafes and fast food in Georgia, with their dishes and prices.",
     "cities": "Cities",
-    "noCities": "There are no cities yet."
+    "noCities": "There are no cities yet.",
+    "headline": "Scores for the dish, not just the restaurant.",
+    "sub": "Log what you ate, rate it from 1 to 10, and see what others thought of that exact plate.",
+    "noRatings": "No dish has been rated yet. Find a place and log the first one.",
+    "topTitle": "Highest rated dishes",
+    "moreTitle": "More highly rated dishes",
+    "recentTitle": "Latest reviews",
+    "photoBy": "Photo by {name}",
+    "outOfRatings": "out of 10, from {count, plural, one {# rating} other {# ratings}}",
+    "readLog": "{score} out of 10. Open this review",
+    "ratingCount": "{count, plural, one {# rating} other {# ratings}}"
   },
   "LanguageSwitcher": {
     "label": "Language"
@@ -16,7 +36,9 @@
     "nearby": "Nearby",
     "addPlace": "Add a place",
     "diary": "Diary",
-    "rate": "Rate a dish"
+    "rate": "Rate a dish",
+    "rateShort": "Rate",
+    "addShort": "Add"
   },
   "Titles": {
     "login": "Sign in",
@@ -29,6 +51,7 @@
     "notFound": "Page not found"
   },
   "NotFound": {
+    "text": "The address may be mistyped, or the page is no longer here.",
     "title": "Page not found",
     "home": "Go to the home page"
   },
@@ -296,7 +319,10 @@
     },
     "allCategories": "All",
     "closed": "Closed",
-    "closedNotice": "This place is closed."
+    "closedNotice": "This place is closed.",
+    "ratings": "{count, plural, one {# rating} other {# ratings}}",
+    "noAverage": "{count, plural, =0 {No ratings yet} one {# rating, average from 3} other {# ratings, average from 3}}",
+    "outOfRatings": "out of 10, from {count, plural, one {# rating} other {# ratings}}"
   },
   "CityPage": {
     "title": "Places to eat in {city}",
@@ -305,7 +331,10 @@
     "empty": "There are no places here yet.",
     "shown": "{count, plural, one {# place shown} other {# places shown}}",
     "more": "Load more",
-    "addPlace": "Add a place"
+    "addPlace": "Add a place",
+    "topTitle": "Highest rated dishes",
+    "moreTitle": "More highly rated dishes",
+    "placesTitle": "Places"
   },
   "PlacePage": {
     "metaTitle": "{place}, {city}",
@@ -330,7 +359,11 @@
     "rate": "Rate this",
     "reviews": "Reviews of the place",
     "reviewsHelp": "Ratings of dishes are shown on each dish’s page.",
-    "noReviews": "No reviews of the place yet."
+    "noReviews": "No reviews of the place yet.",
+    "outOf": "out of 10 for the place, from {count, plural, one {# rating} other {# ratings}}",
+    "tooFew": "{count, plural, =0 {No ratings of the place as a whole yet} one {# rating of the place. A score shows from 3.} other {# ratings of the place. A score shows from 3.}}",
+    "photos": "Photos",
+    "photoBy": "Photo by {name}"
   },
   "DishPage": {
     "metaTitle": "{dish} at {place}, {city}",
@@ -364,7 +397,9 @@
     "badQuery": "Type from 2 to 60 characters.",
     "nothing": "Nothing was found.",
     "places": "Places",
-    "dishes": "Dishes"
+    "dishes": "Dishes",
+    "topTitle": "Highest rated dishes",
+    "addPlace": "Add a missing place"
   },
   "Nearby": {
     "title": "Places near me",
@@ -374,7 +409,15 @@
     "looking": "Looking for places…",
     "found": "{count, plural, =0 {No places were found nearby.} one {# place found} other {# places found}}",
     "refused": "Location access was refused. To use this page, allow location for this site in your browser settings, or use the search.",
-    "unavailable": "Your location could not be found. Try again, or use the search."
+    "unavailable": "Your location could not be found. Try again, or use the search.",
+    "again": "Search again",
+    "search": "Go to the search",
+    "showMap": "Show on a map",
+    "mapNote": "The map comes from OpenStreetMap, which will see the area being shown.",
+    "mapFailed": "The map could not be shown. Try again.",
+    "mapLabel": "Map of the places nearby",
+    "meters": "{value} m",
+    "kilometers": "{value} km"
   },
   "Map": {
     "keys": "Arrow keys move the map, plus and minus zoom."
@@ -397,6 +440,8 @@
     "different": "It is none of these, add mine"
   },
   "AddPlace": {
+    "nameGroup": "Name and kind",
+    "addressGroup": "Address",
     "title": "Add a place",
     "description": "Add a restaurant, cafe or fast-food place.",
     "nameHelp": "Write the name in Georgian, English or both.",
@@ -413,6 +458,8 @@
     "title": "Add a location: {place}"
   },
   "AddDish": {
+    "nameGroup": "Name and kind",
+    "priceGroup": "Price",
     "title": "Add a dish: {place}",
     "nameHelp": "Write the name in Georgian, English or both.",
     "nameKa": "Name in Georgian",
@@ -426,6 +473,9 @@
     "submit": "Add"
   },
   "DataLicence": {
+    "sourceTitle": "Where the list comes from",
+    "licenceTitle": "How you may use it",
+    "scopeTitle": "What the licence covers",
     "title": "Data licence",
     "description": "Where the list of places comes from and how you may use it.",
     "source": "Our list of places and their locations is based on OpenStreetMap data, with additions by our users.",
@@ -450,6 +500,9 @@
     "visitedOn": "Date of the visit"
   },
   "Photos": {
+    "add": "Add photos",
+    "drop": "or drag them here",
+    "full": "You have added all {count} photos",
     "label": "Photos (optional)",
     "hint": "Up to {count} photos, JPEG, PNG or WebP, 8 MB each. Only your own pictures.",
     "preview": "Chosen photo: {name}",
@@ -495,6 +548,9 @@
     "more": "Load more"
   },
   "LogPage": {
+    "outOf": "out of 10",
+    "photos": "More photos",
+    "allOfDish": "All reviews of this dish",
     "title": "Log",
     "metaTitle": "{target}: {rating}/10 by {name}",
     "description": "{name} rated {target} {rating} out of 10.",
@@ -513,6 +569,21 @@
     "cancel": "Cancel"
   },
   "Diary": {
+    "monthYear": "{month} {year}",
+    "months": {
+      "1": "January",
+      "2": "February",
+      "3": "March",
+      "4": "April",
+      "5": "May",
+      "6": "June",
+      "7": "July",
+      "8": "August",
+      "9": "September",
+      "10": "October",
+      "11": "November",
+      "12": "December"
+    },
     "title": "Diary of {name}",
     "description": "Dishes and places rated by {name}.",
     "count": "{count, plural, one {# log} other {# logs}}",
@@ -540,5 +611,11 @@
     "send": "Send report",
     "cancel": "Cancel",
     "sent": "Thank you. The report was sent."
+  },
+  "ThemeSwitcher": {
+    "label": "Theme: {theme}. Press to change.",
+    "light": "light",
+    "dark": "dark",
+    "system": "same as device"
   }
 }

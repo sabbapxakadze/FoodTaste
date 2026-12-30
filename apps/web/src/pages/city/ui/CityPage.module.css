@@ -1,0 +1,97 @@
+/* The city's best dish, large. Phones first. */
+.lead {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  min-height: 24rem;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-on-photo);
+  text-decoration: none;
+}
+
+.photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--duration-slow) var(--easing-out);
+}
+
+.lead:hover .photo {
+  transform: scale(1.03);
+}
+
+.caption {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: var(--space-xxxl) var(--space-lg) var(--space-lg);
+  background: linear-gradient(transparent, var(--color-scrim) 70%);
+}
+
+.words,
+.score {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.dish {
+  font-family: var(--font-display), serif;
+  font-size: var(--font-size-xxl);
+  font-weight: 700;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.at {
+  font-size: var(--font-size-lg);
+}
+
+.number {
+  font-family: var(--font-display), serif;
+  font-size: var(--font-size-display);
+  line-height: 0.9;
+  font-variant-numeric: tabular-nums;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.heading {
+  margin: 0;
+  font-size: var(--font-size-xl);
+  letter-spacing: -0.015em;
+}
+
+.add {
+  align-self: flex-start;
+}
+
+@media (min-width: 60rem) {
+  .lead {
+    min-height: 32rem;
+  }
+
+  .caption {
+    padding: var(--space-xxxl);
+  }
+
+  .number {
+    font-size: var(--font-size-score);
+  }
+
+  .score {
+    align-items: flex-end;
+  }
+}

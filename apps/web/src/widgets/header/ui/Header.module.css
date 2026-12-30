@@ -1,12 +1,14 @@
-/* Phones: name and main action on the first line, the menu on the second. */
 .header {
   view-transition-name: site-header;
+  /* The name above makes a layer of its own; this keeps the bar inside it over the page. */
+  position: relative;
+  z-index: 10;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-ms) var(--space-lg);
-  padding: var(--space-md);
+  gap: var(--space-ms);
+  padding: var(--space-ms) var(--space-md);
 }
 
 .brand {
@@ -17,67 +19,129 @@
   text-decoration: none;
 }
 
-.rate {
-  padding: var(--space-sm) var(--space-md);
-  border-radius: var(--radius-pill);
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-  font-weight: 700;
+.brand span {
+  color: var(--color-accent);
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.account {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  text-decoration: none;
+}
+
+/* Phones: a fixed bar along the bottom. */
+.nav {
+  view-transition-name: site-nav;
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 10;
+  display: flex;
+  justify-content: space-around;
+  padding: var(--space-xs) var(--space-xs) max(var(--space-sm), env(safe-area-inset-bottom));
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.item {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-xs);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  text-align: center;
   text-decoration: none;
   transition:
-    filter var(--duration-quick) var(--easing-out),
+    color var(--duration-quick) var(--easing-out),
+    background-color var(--duration-quick) var(--easing-out),
     transform var(--duration-quick) var(--easing-out);
 }
 
-.rate:hover {
-  filter: brightness(1.08);
-}
-
-.rate:active {
-  transform: scale(0.97);
-}
-
-.side {
-  display: flex;
-  flex-wrap: wrap;
-  flex-basis: 100%;
-  align-items: center;
-  gap: var(--space-md);
-}
-
-.nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-md);
-}
-
-.link {
-  color: var(--color-text-muted);
-  text-decoration: none;
-  transition: color var(--duration-quick) var(--easing-out);
-}
-
-.link:hover {
+.item:hover,
+.item[aria-current='page'] {
   color: var(--color-text);
+}
+
+.item:active {
+  transform: scale(0.95);
+}
+
+.icon {
+  width: var(--space-lg);
+  height: var(--space-lg);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.long {
+  display: none;
+}
+
+.rate,
+.rate:hover,
+.rate[aria-current='page'] {
+  color: var(--color-accent);
+  font-weight: 700;
 }
 
 @media (min-width: 60rem) {
   .header {
+    flex-wrap: nowrap;
+    gap: var(--space-xl);
     padding: var(--space-md) var(--space-xxxl);
   }
 
-  .brand {
-    margin-right: auto;
-  }
-
-  .side {
-    flex-basis: auto;
-    order: -1;
+  .nav {
+    position: static;
     margin-left: auto;
+    align-items: center;
+    gap: var(--space-xs);
+    padding: 0;
+    border: 0;
+    background: none;
   }
 
-  .brand {
-    order: -2;
-    margin-right: 0;
+  .item {
+    flex: none;
+    flex-direction: row;
+    padding: var(--space-sm) var(--space-ms);
+    border-radius: var(--radius-pill);
+    font-size: var(--font-size-md);
+    white-space: nowrap;
+  }
+
+  .item:hover,
+  .item[aria-current='page'] {
+    background: var(--color-surface);
+  }
+
+  .icon,
+  .short {
+    display: none;
+  }
+
+  .long {
+    display: inline;
+  }
+
+  /* The one filled control in the bar. */
+  .rate,
+  .rate:hover,
+  .rate[aria-current='page'] {
+    order: 1;
+    margin-left: var(--space-sm);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
   }
 }

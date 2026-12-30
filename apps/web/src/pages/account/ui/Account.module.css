@@ -1,0 +1,145 @@
+.layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+}
+
+/* Who is signed in. */
+.who {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.who > :last-child:not(.names) {
+  grid-column: 1 / -1;
+}
+
+.initial {
+  display: grid;
+  place-items: center;
+  width: var(--space-xxxl);
+  height: var(--space-xxxl);
+  margin: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-accent);
+  font-family: var(--font-display), serif;
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.names {
+  overflow-wrap: anywhere;
+}
+
+.name {
+  margin: 0;
+  font-family: var(--font-display), serif;
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.whoActions {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.signOut {
+  min-height: var(--space-xxl);
+  padding: 0 var(--space-sm);
+  border: 0;
+  background: none;
+  color: var(--color-text-muted);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+  transition: color var(--duration-quick) var(--easing-out);
+}
+
+.signOut:hover {
+  color: var(--color-text);
+}
+
+.signOut:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.sections {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  padding: var(--space-xl) 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.done,
+.quietStatus {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  margin: 0;
+  color: var(--color-success);
+}
+
+/* Empty, but stays in the page so that what appears in it is read out. */
+.quietStatus:empty {
+  position: absolute;
+}
+
+/* The second step of deleting. */
+.confirm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  border: 1px solid var(--color-danger);
+  border-radius: var(--radius-lg);
+}
+
+.confirm p {
+  margin: 0;
+}
+
+@media (min-width: 60rem) {
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 36rem);
+    align-items: start;
+    gap: var(--space-xxxl);
+  }
+
+  .who {
+    position: sticky;
+    top: var(--space-xl);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .initial {
+    width: calc(var(--space-xxxl) * 2);
+    height: calc(var(--space-xxxl) * 2);
+    font-size: var(--font-size-display);
+  }
+
+  .sections .section:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+}

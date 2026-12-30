@@ -13,7 +13,7 @@
 }
 
 .hero {
-  min-height: min(78svh, 46rem);
+  min-height: min(64svh, 38rem);
   color: var(--color-on-photo);
 }
 
@@ -27,7 +27,6 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  animation: settle var(--duration-slow) var(--easing-out) both;
 }
 
 /* Darkens only where the words are, so the food stays bright. */
@@ -51,10 +50,6 @@
   max-width: 80rem;
   margin: 0 auto;
   padding: var(--space-lg) var(--space-md);
-}
-
-.titles {
-  animation: rise var(--duration-slow) var(--easing-out) both;
 }
 
 .name {
@@ -83,7 +78,6 @@
   display: flex;
   flex-direction: column;
   margin: 0;
-  animation: rise var(--duration-slow) var(--easing-out) var(--duration-quick) both;
 }
 
 .number {
@@ -139,8 +133,8 @@
 .verdict {
   display: grid;
   gap: var(--space-xl);
-  padding: var(--space-xl) 0;
-  border-block: 1px solid var(--color-border);
+  padding: 0 0 var(--space-xl);
+  border-bottom: 1px solid var(--color-border);
 }
 
 .block {
@@ -214,7 +208,6 @@
   fill: var(--color-accent);
   transform-origin: bottom;
   transform-box: fill-box;
-  animation: grow var(--duration-slow) var(--easing-out) var(--duration-base) both;
 }
 
 .barEmpty {
@@ -231,9 +224,6 @@
 }
 
 .rate {
-  position: sticky;
-  bottom: var(--space-md);
-  z-index: 2;
   align-self: stretch;
   padding: var(--space-ms) var(--space-lg);
   border-radius: var(--radius-pill);
@@ -264,12 +254,12 @@
 
 .heading {
   margin: 0;
-  font-size: var(--font-size-xxl);
+  font-size: var(--font-size-xl);
 }
 
 @media (min-width: 60rem) {
   .hero {
-    min-height: min(82svh, 48rem);
+    min-height: min(64svh, 38rem);
   }
 
   .head {
@@ -297,26 +287,6 @@
   }
 
   .rate {
-    position: static;
     align-self: flex-start;
-  }
-}
-
-@keyframes settle {
-  from {
-    transform: scale(1.08);
-  }
-}
-
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(var(--space-lg));
-  }
-}
-
-@keyframes grow {
-  from {
-    transform: scaleY(0);
   }
 }

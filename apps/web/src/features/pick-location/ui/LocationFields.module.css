@@ -1,0 +1,10 @@
+/* Picking a point needs more room than showing one. */
+.map > [role='region'] {
+  height: 20rem;
+}
+
+@media (min-width: 60rem) {
+  .map > [role='region'] {
+    height: 30rem;
+  }
+}

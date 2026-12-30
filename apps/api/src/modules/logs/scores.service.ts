@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { DishRatingSummary, PlaceScores, Score } from '@foodtaste/contracts';
+import type { SQLWrapper } from 'drizzle-orm';
 import type { Executor } from '../../infra/database.js';
 import { LogsRepository } from './logs.repository.js';
 import { ScoresRepository, type ScoreTarget } from './scores.repository.js';
@@ -61,6 +62,11 @@ export class ScoresService {
       worthAnswered += row.worthAnswered;
     }
     return { spread, worthYes, worthAnswered };
+  }
+
+  async topDishes(dishIds: SQLWrapper, limit: number) {
+    const rows = await this.repository.topDishes(dishIds, limit, SHOWN_FROM);
+    return rows.map((row) => ({ dishId: row.dishId, score: scoreView(row) }));
   }
 
   async ofPlace(placeId: string, dishes: { id: string; slug: string }[]): Promise<PlaceScores> {

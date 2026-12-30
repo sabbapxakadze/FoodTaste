@@ -8,6 +8,7 @@ import { api, ApiError, type ApiErrorCode } from '../../../shared/api';
 import { Link, useRouter } from '../../../shared/i18n';
 import { Page, styles, useErrorText } from '../../../shared/ui';
 import { LogEntry } from '../../../widgets/log-feed';
+import own from './LogView.module.css';
 
 /** `shown` is the public log from the server, if there is one. */
 export function LogView({ id, shown }: { id: string; shown?: Log }) {
@@ -49,10 +50,11 @@ export function LogView({ id, shown }: { id: string; shown?: Log }) {
   const mine = session.status === 'signed-in' && session.me.username === log.author.username;
 
   return (
-    <Page title={t('title')}>
-      <LogEntry log={log} />
-      {mine && <OwnerActions id={log.id} username={log.author.username} />}
-    </Page>
+    <main>
+      <LogEntry log={log} page>
+        {mine && <OwnerActions id={log.id} username={log.author.username} />}
+      </LogEntry>
+    </main>
   );
 }
 
@@ -84,12 +86,12 @@ function OwnerActions({ id, username }: { id: string; username: string }) {
   }
 
   return (
-    <section className={styles.section}>
+    <section className={own.actions}>
       <Link className={styles.secondary} href={`/logs/${id}/edit`}>
         {t('edit')}
       </Link>
       {confirming ? (
-        <>
+        <div className={own.confirm}>
           <p ref={warning} tabIndex={-1}>
             {t('warning')}
           </p>
@@ -109,7 +111,7 @@ function OwnerActions({ id, username }: { id: string; username: string }) {
           >
             {t('cancel')}
           </button>
-        </>
+        </div>
       ) : (
         <button type="button" className={styles.secondary} onClick={() => setConfirming(true)}>
           {t('delete')}

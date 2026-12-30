@@ -5,8 +5,15 @@ body {
   font-family: var(--font-sans), system-ui, sans-serif;
   font-size: var(--font-size-md);
   line-height: 1.5;
+  padding-bottom: calc(var(--space-xxxl) + env(safe-area-inset-bottom));
   caret-color: var(--color-accent);
   accent-color: var(--color-accent);
+}
+
+@media (min-width: 60rem) {
+  body {
+    padding-bottom: 0;
+  }
 }
 
 h1,

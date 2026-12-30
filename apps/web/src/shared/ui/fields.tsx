@@ -82,7 +82,7 @@ export function Checkbox({ label, name, error }: FieldProps) {
   return (
     <div className={styles.field}>
       <div className={styles.row}>
-        <input type="checkbox" required {...field.input} />
+        <input type="checkbox" className={styles.check} required {...field.input} />
         <label htmlFor={field.input.id}>{label}</label>
       </div>
       {field.below}
@@ -107,8 +107,50 @@ export function SubmitButton({
       type="submit"
       className={danger ? styles.danger : styles.button}
       disabled={pending || !ready}
+      aria-busy={pending || undefined}
     >
       {children}
     </button>
+  );
+}
+
+/**
+ * A few exclusive choices: joined into one bar, or with `stacked` one below the other when each
+ * needs a sentence. Native radio buttons, so arrow keys and forms work as usual.
+ */
+export function ChoiceField({
+  label,
+  name,
+  options,
+  defaultValue,
+  stacked,
+}: {
+  label: string;
+  name: string;
+  options: readonly { value: string; label: string; lang?: string }[];
+  defaultValue?: string;
+  stacked?: boolean;
+}) {
+  return (
+    <fieldset className={styles.field}>
+      <legend>{label}</legend>
+      <div className={stacked ? styles.choices : styles.segmented}>
+        {options.map((option) => (
+          <label
+            key={option.value}
+            className={stacked ? styles.choice : styles.segment}
+            lang={option.lang}
+          >
+            <input
+              type="radio"
+              name={name}
+              value={option.value}
+              defaultChecked={option.value === defaultValue}
+            />
+            {option.label}
+          </label>
+        ))}
+      </div>
+    </fieldset>
   );
 }

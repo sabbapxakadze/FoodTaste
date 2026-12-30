@@ -10,6 +10,7 @@ export function RegisterPage() {
   const t = useTranslations('Register');
   return (
     <EmailForm
+      tab="register"
       title={t('title')}
       submit={t('submit')}
       sent={t('sent')}

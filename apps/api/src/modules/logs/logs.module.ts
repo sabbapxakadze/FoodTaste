@@ -9,7 +9,12 @@ import { LogsController, MyLogsController } from './logs.controller.js';
 import { LogsRepository } from './logs.repository.js';
 import { LogsService } from './logs.service.js';
 import { PhotosService } from './photos.service.js';
-import { PhotosController, PlaceLogsController, ProfilesController } from './public.controller.js';
+import {
+  HighlightsController,
+  PhotosController,
+  PlaceLogsController,
+  ProfilesController,
+} from './public.controller.js';
 import { ReadingService } from './reading.service.js';
 import { ScoresRepository } from './scores.repository.js';
 import { ScoresService } from './scores.service.js';
@@ -23,6 +28,7 @@ import { VisibilityService } from './visibility.service.js';
     ProfilesController,
     PlaceLogsController,
     PhotosController,
+    HighlightsController,
   ],
   providers: [
     LogsService,

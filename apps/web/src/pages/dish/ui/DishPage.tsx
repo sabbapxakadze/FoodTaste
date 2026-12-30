@@ -137,25 +137,6 @@ export async function DishPage(props: Props) {
       {!lead && <p className={styles.hint}>{t('noPhoto')}</p>}
       {dish.status === 'closed' && <p className={styles.alert}>{t('unavailable')}</p>}
 
-      {more.length > 0 && (
-        <ul className={own.strip} aria-label={t('photos')}>
-          {more.map((photo) => (
-            <li key={photo.id} className={own.shot}>
-              <a href={api.photoUrl(photo.url)}>
-                <img
-                  className={own.shotImage}
-                  src={api.photoUrl(photo.url)}
-                  width={photo.width}
-                  height={photo.height}
-                  loading="lazy"
-                  alt={t('photoBy', { name: photo.by })}
-                />
-              </a>
-            </li>
-          ))}
-        </ul>
-      )}
-
       <div className={own.verdict}>
         <div className={own.block}>
           <h2 className={own.label}>{t('latestPrice')}</h2>
@@ -189,6 +170,25 @@ export async function DishPage(props: Props) {
           )}
         </div>
       </div>
+
+      {more.length > 0 && (
+        <ul className={own.strip} aria-label={t('photos')}>
+          {more.map((photo) => (
+            <li key={photo.id} className={own.shot}>
+              <a href={api.photoUrl(photo.url)}>
+                <img
+                  className={own.shotImage}
+                  src={api.photoUrl(photo.url)}
+                  width={photo.width}
+                  height={photo.height}
+                  loading="lazy"
+                  alt={t('photoBy', { name: photo.by })}
+                />
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
 
       {branches.length > 1 && (
         <ul className={styles.list}>

@@ -6,6 +6,7 @@ import { useState, type MouseEvent } from 'react';
 import { api, ApiError, type ApiErrorCode } from '../../../shared/api';
 import { Link } from '../../../shared/i18n';
 import { styles, useErrorText } from '../../../shared/ui';
+import { DiaryList } from './DiaryList';
 import { LogEntry } from './LogEntry';
 import own from './LogFeed.module.css';
 
@@ -69,17 +70,23 @@ export function LogFeed({
     }
   }
 
-  if (logs.length === 0) return <p>{empty}</p>;
+  if (logs.length === 0) return <p className={onDishPage ? undefined : styles.empty}>{empty}</p>;
+  // One person's logs read as a diary; a place's or a dish's as reviews.
+  const diary = source.type === 'user' || source.type === 'mine';
 
   return (
     <>
-      <ul className={onDishPage ? own.cards : styles.list}>
-        {logs.map((log) => (
-          <li key={log.id} className={onDishPage ? own.card : styles.item}>
-            <LogEntry log={log} onDishPage={onDishPage} />
-          </li>
-        ))}
-      </ul>
+      {diary ? (
+        <DiaryList logs={logs} />
+      ) : (
+        <ul className={onDishPage ? own.cards : styles.list}>
+          {logs.map((log) => (
+            <li key={log.id} className={onDishPage ? own.card : styles.item}>
+              <LogEntry log={log} onDishPage={onDishPage} />
+            </li>
+          ))}
+        </ul>
+      )}
       {failed && (
         <p className={styles.alert} role="alert">
           {errorText(failed)}

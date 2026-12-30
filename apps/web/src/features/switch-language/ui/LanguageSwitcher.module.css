@@ -1,19 +1,62 @@
+/* One joined control, as tall as the round theme button beside it. */
 .switcher {
   display: flex;
-  gap: var(--space-sm);
+  box-sizing: border-box;
+  height: var(--space-xl);
+  padding: 2px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
 }
 
 .link {
-  padding: var(--space-xs) var(--space-sm);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  color: var(--color-text);
+  display: grid;
+  place-items: center;
+  min-width: var(--space-xl);
+  padding: 0 var(--space-sm);
+  border-radius: var(--radius-pill);
+  color: var(--color-text-muted);
   font-size: var(--font-size-sm);
+  line-height: 1;
   text-decoration: none;
+  transition:
+    background-color var(--duration-base) var(--easing-out),
+    color var(--duration-base) var(--easing-out),
+    transform var(--duration-quick) var(--easing-out);
+}
+
+.link:hover {
+  color: var(--color-text);
+}
+
+.link:active {
+  transform: scale(0.95);
 }
 
 .link[aria-current='true'] {
-  border-color: var(--color-accent);
-  background: var(--color-accent);
-  color: var(--color-on-accent);
+  background: var(--color-text);
+  color: var(--color-background);
+}
+
+/* The full name is only hidden from sight on phones, so it still names the link. */
+.full {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (min-width: 60rem) {
+  .short {
+    display: none;
+  }
+
+  .full {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+  }
 }

@@ -17,7 +17,7 @@ export function OwnDiary({ username, children }: { username: string; children?: 
   const session = useSession();
   const mine = session.status === 'signed-in' && session.me.username === username;
 
-  return mine ? <Mine username={username} /> : (children ?? <p>{t('private')}</p>);
+  return mine ? <Mine username={username} /> : (children ?? <p className={styles.empty}>{t('private')}</p>);
 }
 
 function Mine({ username }: { username: string }) {

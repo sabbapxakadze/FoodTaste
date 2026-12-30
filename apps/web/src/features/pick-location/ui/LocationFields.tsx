@@ -4,7 +4,8 @@ import type { City } from '@foodtaste/contracts';
 import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 import { optionalNumber } from '../../../shared/lib';
-import { MapView, styles, TextField, type Point } from '../../../shared/ui';
+import { Icon, MapView, styles, TextField, type Point } from '../../../shared/ui';
+import own from './LocationFields.module.css';
 
 /**
  * Where the place is: click the map, use the map's middle, use the device's position, or type the
@@ -52,10 +53,10 @@ export function LocationFields({
   const inCity = { lat: city.lat, lng: city.lng };
 
   return (
-    <fieldset className={styles.field}>
+    <fieldset className={styles.group}>
       <legend>{t('title')}</legend>
-      <div className={styles.stack}>
-        <p className={styles.hint}>{t('help')}</p>
+      <p className={styles.hint}>{t('help')}</p>
+      <div className={own.map}>
         <MapView
           label={t('map')}
           center={found ?? inCity}
@@ -66,22 +67,27 @@ export function LocationFields({
             middle.current = ask;
           }}
         />
+      </div>
+      <div className={styles.actions}>
         <button
           type="button"
           className={styles.secondary}
           onClick={() => middle.current && choose(middle.current())}
         >
+          <Icon name="target" />
           {t('useMiddle')}
         </button>
         <button type="button" className={styles.secondary} onClick={locate}>
+          <Icon name="pin" />
           {t('useMine')}
         </button>
-        <p className={styles.hint}>{t('privacy')}</p>
-        {problem && (
-          <p className={styles.alert} role="alert">
-            {t(problem)}
-          </p>
-        )}
+      </div>
+      {problem && (
+        <p className={styles.alert} role="alert">
+          {t(problem)}
+        </p>
+      )}
+      <div className={styles.pair}>
         <TextField
           label={t('lat')}
           name="lat"
@@ -101,6 +107,7 @@ export function LocationFields({
           error={errors.lng}
         />
       </div>
+      <p className={styles.hint}>{t('privacy')}</p>
     </fieldset>
   );
 }

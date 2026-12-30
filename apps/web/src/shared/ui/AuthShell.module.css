@@ -1,0 +1,179 @@
+/* Phones: the form first, the story under it. */
+.shell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xxl);
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: var(--space-lg) var(--space-md) var(--space-xxl);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  width: 100%;
+  max-width: 26rem;
+  margin: 0 auto;
+}
+
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-md);
+  padding: var(--space-xs);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+}
+
+.tab {
+  display: grid;
+  place-items: center;
+  min-height: var(--space-xl);
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-pill);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  text-align: center;
+  text-decoration: none;
+  transition:
+    background-color var(--duration-base) var(--easing-out),
+    color var(--duration-base) var(--easing-out),
+    transform var(--duration-quick) var(--easing-out);
+}
+
+.tab:hover {
+  color: var(--color-text);
+}
+
+.tab:active {
+  transform: scale(0.97);
+}
+
+.tab[aria-current] {
+  background: var(--color-text);
+  color: var(--color-background);
+}
+
+.story {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-xl);
+  width: 100%;
+  max-width: 26rem;
+  margin: 0 auto;
+  padding-top: var(--space-xl);
+  border-top: 1px solid var(--color-border);
+}
+
+.headline {
+  margin: 0;
+  font-family: var(--font-display), serif;
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.points {
+  display: flex;
+  flex-direction: column;
+}
+
+.points p {
+  margin: 0;
+  padding: var(--space-md) 0;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+}
+
+.points p:first-of-type {
+  border-top: 0;
+}
+
+.points p:last-child {
+  padding-bottom: 0;
+}
+
+/* The scale itself, growing towards ten. */
+.scale {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-display), serif;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: var(--color-text-muted);
+}
+
+.scale li {
+  font-size: var(--font-size-sm);
+}
+
+.scale li:nth-child(n + 4) {
+  font-size: var(--font-size-md);
+}
+
+.scale li:nth-child(n + 6) {
+  font-size: var(--font-size-lg);
+  color: var(--color-text);
+}
+
+.scale li:nth-child(n + 8) {
+  font-size: var(--font-size-xl);
+}
+
+.scale li:last-child {
+  font-size: var(--font-size-xxl);
+  color: var(--color-accent);
+}
+
+@media (min-width: 60rem) {
+  .shell {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 6fr);
+    align-items: stretch;
+    gap: var(--space-xxxl);
+    min-height: 40rem;
+    padding: var(--space-xl) var(--space-xxxl) var(--space-xxxl);
+  }
+
+  .form {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+  }
+
+  .story {
+    grid-column: 1;
+    grid-row: 1;
+    box-sizing: border-box;
+    max-width: none;
+    margin: 0;
+    padding: var(--space-xxl);
+    border: 0;
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+  }
+
+  .headline {
+    max-width: 14ch;
+    font-size: clamp(var(--font-size-xl), 4.5vw, var(--font-size-display));
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+    letter-spacing: -0.02em;
+  }
+
+  .points {
+    max-width: 30rem;
+  }
+}

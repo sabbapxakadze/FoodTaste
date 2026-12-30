@@ -71,6 +71,7 @@ The exact folder setup that keeps Next.js and FSD from clashing is confirmed in 
 - Passwords: Argon2id. Google sign-in: authorization code with PKCE.
 - Access token: short-lived (15 minutes). Refresh token: random, stored hashed, rotated, reuse revokes the session, 10-second grace for a refresh that raced itself.
 - Web: refresh token in an `httpOnly` cookie; access token in memory.
+- The only other cookie the web app sets is `theme` (`light` or `dark`; absent means the system's). It holds no personal data and the API never reads it.
 - Mobile: refresh token in the device's secure storage, sent in the request body.
 - A sign-in lasts as long as it is used at least once in 90 days.
 

@@ -1,0 +1,12 @@
+/* A large line drawing above the words. */
+.art {
+  order: -1;
+  width: calc(var(--space-xxxl) * 3);
+  height: calc(var(--space-xxxl) * 3);
+  margin-top: var(--space-xl);
+  fill: none;
+  stroke: var(--color-text-muted);
+  stroke-width: 0.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

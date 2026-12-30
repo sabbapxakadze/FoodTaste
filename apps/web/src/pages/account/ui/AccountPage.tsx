@@ -4,14 +4,16 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { useSession } from '../../../entities/session';
 import { api } from '../../../shared/api';
-import { useRouter } from '../../../shared/i18n';
-import { Page, styles, useErrorText } from '../../../shared/ui';
+import { Link, useRouter } from '../../../shared/i18n';
+import { Icon, Page, styles, useErrorText } from '../../../shared/ui';
+import own from './Account.module.css';
 import { ChangePassword } from './ChangePassword';
 import { DeleteAccount } from './DeleteAccount';
 import { ProfileForm } from './ProfileForm';
 
 export function AccountPage() {
   const t = useTranslations('Account');
+  const tHeader = useTranslations('Header');
   const errorText = useErrorText();
   const router = useRouter();
   const session = useSession();
@@ -50,33 +52,61 @@ export function AccountPage() {
   if (session.status !== 'signed-in') {
     return (
       <Page title={t('title')}>
-        <p role="status">{t('loading')}</p>
+        <p className={styles.srOnly} role="status">
+          {t('loading')}
+        </p>
+        <div className={styles.skeleton} aria-hidden="true">
+          <span />
+          <span />
+          <span />
+        </div>
       </Page>
     );
   }
 
   const { me } = session;
   return (
-    <Page title={t('title')}>
-      <p className={styles.hint}>
-        @{me.username} · {me.email}
-      </p>
-      <button
-        type="button"
-        className={styles.secondary}
-        disabled={signOut === 'pending'}
-        onClick={() => void handleSignOut()}
-      >
-        {t('signOut')}
-      </button>
-      {signOut === 'failed' && (
-        <p className={styles.alert} role="alert">
-          {errorText('internal_error')}
-        </p>
-      )}
-      <ProfileForm me={me} />
-      <ChangePassword me={me} />
-      <DeleteAccount me={me} onDeleting={(deleting) => (leaveTo.current = deleting ? '/login?deleted=1' : '/login')} />
+    <Page title={t('title')} wide>
+      <div className={own.layout}>
+        <div className={own.who}>
+          <p className={own.initial} aria-hidden="true">
+            {Array.from(me.displayName)[0]}
+          </p>
+          <div className={own.names}>
+            <p className={own.name}>{me.displayName}</p>
+            <p className={styles.hint}>@{me.username}</p>
+            <p className={styles.hint}>{me.email}</p>
+          </div>
+          <div className={own.whoActions}>
+            <Link className={styles.secondary} href={`/u/${me.username}`}>
+              {tHeader('diary')}
+              <Icon name="arrow" />
+            </Link>
+            <button
+              type="button"
+              className={own.signOut}
+              disabled={signOut === 'pending'}
+              aria-busy={signOut === 'pending' || undefined}
+              onClick={() => void handleSignOut()}
+            >
+              {t('signOut')}
+            </button>
+          </div>
+          {signOut === 'failed' && (
+            <p className={styles.alert} role="alert">
+              {errorText('internal_error')}
+            </p>
+          )}
+        </div>
+        <div className={own.sections}>
+          <ProfileForm me={me} />
+          <ChangePassword me={me} />
+          <DeleteAccount
+            me={me}
+            onDeleting={(deleting) => (leaveTo.current = deleting ? '/login?deleted=1' : '/login')}
+          />
+        </div>
+      </div>
     </Page>
   );
 }

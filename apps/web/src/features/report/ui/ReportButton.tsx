@@ -11,6 +11,7 @@ import { useSession } from '../../../entities/session';
 import { api } from '../../../shared/api';
 import { optionalText, useForm, useHydrated } from '../../../shared/lib';
 import { FormAlert, SelectField, styles, SubmitButton, TextArea } from '../../../shared/ui';
+import own from './ReportButton.module.css';
 
 interface Props {
   type: ReportTarget;
@@ -18,12 +19,10 @@ interface Props {
   target: string;
   /** Whose content it is, so that nobody is offered to report their own. */
   owner?: string;
-  /** A text link instead of a button, for lists where it must not compete with the content. */
-  quiet?: boolean;
 }
 
-/** For signed-in people. A button first, the form once it is pressed. */
-export function ReportButton({ type, target, owner, quiet }: Props) {
+/** For signed-in people. A quiet text button first, the form once it is pressed. */
+export function ReportButton({ type, target, owner }: Props) {
   const t = useTranslations('Report');
   const session = useSession();
   const [state, setState] = useState<'closed' | 'open' | 'sent'>('closed');
@@ -41,7 +40,7 @@ export function ReportButton({ type, target, owner, quiet }: Props) {
     return (
       <button
         type="button"
-        className={quiet ? styles.quiet : styles.secondary}
+        className={styles.quiet}
         onClick={() => setState('open')}
       >
         {t(`open.${type}`)}
@@ -94,7 +93,10 @@ function ReportForm({
   );
 
   return (
-    <form {...formProps} className={styles.stack} aria-label={t(`open.${type}`)}>
+    <form {...formProps} className={own.form} aria-label={t(`open.${type}`)}>
+      <p className={own.title} aria-hidden="true">
+        {t(`open.${type}`)}
+      </p>
       <FormAlert errors={errors} fields={['reason', 'note']} />
       <div ref={reason}>
         <SelectField label={t('reason')} name="reason" error={errors.fields.reason}>
@@ -107,12 +109,14 @@ function ReportForm({
         </SelectField>
       </div>
       <TextArea label={t('note')} name="note" maxLength={500} error={errors.fields.note} />
-      <SubmitButton pending={pending} ready={ready}>
-        {t('send')}
-      </SubmitButton>
-      <button type="button" className={styles.secondary} disabled={pending} onClick={onCancel}>
-        {t('cancel')}
-      </button>
+      <div className={own.actions}>
+        <SubmitButton pending={pending} ready={ready}>
+          {t('send')}
+        </SubmitButton>
+        <button type="button" className={styles.secondary} disabled={pending} onClick={onCancel}>
+          {t('cancel')}
+        </button>
+      </div>
     </form>
   );
 }

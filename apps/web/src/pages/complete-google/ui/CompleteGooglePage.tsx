@@ -6,7 +6,7 @@ import { useSession } from '../../../entities/session';
 import { api } from '../../../shared/api';
 import { Link, useRouter } from '../../../shared/i18n';
 import { useForm, useFragmentToken, useHydrated } from '../../../shared/lib';
-import { FormAlert, NewProfileFields, Page, styles, SubmitButton } from '../../../shared/ui';
+import { FormAlert, NewProfileFields, AuthShell, styles, SubmitButton, TokenState } from '../../../shared/ui';
 
 const FIELDS = ['username', 'displayName', 'confirmsAge'];
 
@@ -32,20 +32,14 @@ export function CompleteGooglePage() {
     },
   });
   const again = (
-    <Link className={styles.link} href="/login">
+    <Link className={styles.secondary} href="/login">
       {t('startAgain')}
     </Link>
   );
 
   return (
-    <Page title={t('title')}>
-      {token === null && (
-        <>
-          <p>{t('noToken')}</p>
-          {again}
-        </>
-      )}
-      {token && (
+    <AuthShell title={t('title')}>
+      <TokenState token={token} missing={t('noToken')} action={again}>
         <form {...formProps} className={styles.stack}>
           <FormAlert errors={errors} fields={FIELDS}>
             {errors.fields.token && again}
@@ -55,7 +49,7 @@ export function CompleteGooglePage() {
             {t('submit')}
           </SubmitButton>
         </form>
-      )}
-    </Page>
+      </TokenState>
+    </AuthShell>
   );
 }

@@ -22,15 +22,20 @@ export function SelectField({
   return (
     <div className={styles.field}>
       <label htmlFor={id}>{label}</label>
-      <select
-        id={id}
-        className={styles.input}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={described || undefined}
-        {...props}
-      >
-        {children}
-      </select>
+      <div className={styles.selectWrap}>
+        <select
+          id={id}
+          className={styles.input}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={described || undefined}
+          {...props}
+        >
+          {children}
+        </select>
+        <svg className={styles.chevron} viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </div>
       {error && (
         <p id={`${id}-error`} className={styles.error}>
           {errorText(props.name ?? '', error)}

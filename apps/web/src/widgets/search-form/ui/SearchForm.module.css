@@ -1,0 +1,47 @@
+.full,
+.compact {
+  display: grid;
+  /* Two filters side by side only where their longest choice still fits. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  align-items: end;
+  gap: var(--space-ms);
+}
+
+.query {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.query input,
+.full select,
+.submit {
+  min-height: 3.25rem;
+}
+
+.query input {
+  font-size: var(--font-size-lg);
+}
+
+.submit {
+  grid-column: 1 / -1;
+}
+
+.compact {
+  grid-template-columns: 1fr auto;
+}
+
+.compact .query,
+.compact .submit {
+  grid-column: auto;
+}
+
+@media (min-width: 60rem) {
+  .full {
+    grid-template-columns: 2fr 1fr 1fr auto;
+  }
+
+  .full .query,
+  .full .submit {
+    grid-column: auto;
+  }
+}

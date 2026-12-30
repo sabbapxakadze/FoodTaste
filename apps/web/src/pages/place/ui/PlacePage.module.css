@@ -1,0 +1,238 @@
+/* The place's best picture is the stage: name and score stand on it. Phones first. */
+.page {
+  padding-bottom: var(--space-xxl);
+}
+
+.hero,
+.heroEmpty {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  background: var(--color-surface);
+}
+
+.hero {
+  min-height: min(70svh, 40rem);
+  color: var(--color-on-photo);
+}
+
+.heroEmpty {
+  min-height: 16rem;
+}
+
+.photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hero::after {
+  content: '';
+  position: absolute;
+  inset: 30% 0 0;
+  background: linear-gradient(transparent, var(--color-scrim) 70%);
+}
+
+.head {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-md);
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: var(--space-lg) var(--space-md);
+}
+
+.titles {
+  min-width: 0;
+}
+
+.name {
+  margin: 0;
+  font-size: clamp(var(--font-size-xxl), 9vw, var(--font-size-hero));
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.other {
+  margin: var(--space-sm) 0 0;
+  font-size: var(--font-size-xl);
+}
+
+.where {
+  margin: var(--space-xs) 0 0;
+  font-size: var(--font-size-lg);
+}
+
+.cityLink {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+.score {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  font-size: var(--font-size-lg);
+}
+
+.number {
+  font-family: var(--font-display), serif;
+  font-size: clamp(var(--font-size-display), 18vw, var(--font-size-score));
+  line-height: 0.9;
+  font-variant-numeric: tabular-nums;
+}
+
+.tooFew {
+  max-width: 20rem;
+  font-size: var(--font-size-md);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xxl);
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: var(--space-lg) var(--space-md) 0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.rate {
+  flex: 1;
+}
+
+.strip {
+  display: flex;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  list-style: none;
+  scroll-snap-type: x mandatory;
+}
+
+.shot {
+  flex: 0 0 70%;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  scroll-snap-align: start;
+}
+
+.shotImage {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  transition: transform var(--duration-slow) var(--easing-out);
+}
+
+.shot:hover .shotImage {
+  transform: scale(1.04);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.heading {
+  margin: 0;
+  font-size: var(--font-size-xl);
+  letter-spacing: -0.015em;
+}
+
+.price {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: end;
+}
+
+.price strong {
+  color: var(--color-text);
+  font-size: var(--font-size-lg);
+}
+
+.gone {
+  color: var(--color-danger);
+  font-weight: 700;
+}
+
+.add {
+  align-self: flex-start;
+}
+
+.location {
+  display: grid;
+  gap: var(--space-lg);
+  padding-block: var(--space-xl);
+  border-block: 1px solid var(--color-border);
+}
+
+.addresses {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-md);
+}
+
+.map > div {
+  border-radius: var(--radius-lg);
+}
+
+@media (min-width: 60rem) {
+  .hero {
+    min-height: min(72svh, 42rem);
+  }
+
+  .head {
+    flex-wrap: nowrap;
+    padding: var(--space-xxl) var(--space-xxxl);
+  }
+
+  .score {
+    flex: none;
+    align-items: flex-end;
+  }
+
+  .body {
+    padding: var(--space-xl) var(--space-xxxl) 0;
+  }
+
+  .rate {
+    flex: none;
+    min-width: 16rem;
+  }
+
+  .shot {
+    flex-basis: 30%;
+  }
+
+  .location {
+    grid-template-columns: 1fr 1.6fr;
+    gap: var(--space-xxxl);
+  }
+
+  .map > div {
+    height: 22rem;
+  }
+}

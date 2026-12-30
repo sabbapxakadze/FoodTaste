@@ -1,0 +1,224 @@
+/* One log: the photo is the stage, the score stands on it, the words follow. */
+.story {
+  padding-bottom: var(--space-xxl);
+}
+
+.hero,
+.heroEmpty {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+
+.hero {
+  min-height: min(72svh, 42rem);
+  background: var(--color-surface);
+  color: var(--color-on-photo);
+}
+
+.heroEmpty {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.lead {
+  position: absolute;
+  inset: 0;
+}
+
+.leadImage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Darkens only where the words are. Clicks go through to the photo. */
+.hero::after {
+  content: '';
+  position: absolute;
+  inset: 30% 0 0;
+  background: linear-gradient(transparent, var(--color-scrim) 70%);
+  pointer-events: none;
+}
+
+.head {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-md);
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: var(--space-lg) var(--space-md);
+}
+
+.hero .head {
+  pointer-events: none;
+}
+
+.hero .head a {
+  pointer-events: auto;
+}
+
+.titles {
+  min-width: 0;
+}
+
+.name {
+  margin: 0;
+  font-size: clamp(var(--font-size-xl), 8vw, var(--font-size-hero));
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.other {
+  margin: var(--space-sm) 0 0;
+  font-size: var(--font-size-xl);
+}
+
+.where {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-lg);
+  margin: var(--space-sm) 0 0;
+  font-size: var(--font-size-lg);
+}
+
+.where a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+.score {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+.score strong {
+  font-family: var(--font-display), serif;
+  font-size: clamp(var(--font-size-display), 30vw, var(--font-size-score));
+  line-height: 0.9;
+  font-variant-numeric: tabular-nums;
+}
+
+.heroEmpty .score strong {
+  color: var(--color-accent);
+}
+
+.score span {
+  font-size: var(--font-size-lg);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-xl);
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: var(--space-lg) var(--space-md) 0;
+}
+
+.body p {
+  margin: 0;
+}
+
+.leadReport {
+  align-self: flex-end;
+  margin-bottom: calc(-1 * var(--space-md));
+}
+
+.leadReport:empty {
+  display: none;
+}
+
+/* What the person said is the main text of the page. */
+.review {
+  font-family: var(--font-display), var(--font-sans), serif;
+  font-size: var(--font-size-xl);
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.byline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md) var(--space-xl);
+  align-self: stretch;
+  padding: var(--space-lg) 0;
+  border-block: 1px solid var(--color-border);
+}
+
+.byline > p:first-child {
+  display: flex;
+  flex-direction: column;
+  margin-right: auto;
+}
+
+.author {
+  color: var(--color-accent);
+  font-weight: 700;
+  text-underline-offset: 0.2em;
+}
+
+.when {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  text-underline-offset: 0.2em;
+}
+
+.fact {
+  font-family: var(--font-display), serif;
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: var(--space-md);
+  align-self: stretch;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shot {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  border-radius: var(--radius-lg);
+  object-fit: cover;
+}
+
+@media (min-width: 60rem) {
+  .hero {
+    min-height: min(80svh, 46rem);
+  }
+
+  .head {
+    flex-wrap: nowrap;
+    padding: var(--space-xxl) var(--space-xxxl);
+  }
+
+  .score {
+    align-items: flex-end;
+  }
+
+  .body {
+    gap: var(--space-xxl);
+    padding-top: var(--space-xl);
+  }
+}

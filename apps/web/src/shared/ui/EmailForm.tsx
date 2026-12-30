@@ -5,7 +5,9 @@ import { useState } from 'react';
 import { useForm, useHydrated } from '../lib';
 import { SubmitButton, TextField } from './fields';
 import { FormAlert } from './FormAlert';
-import { Page } from './Page';
+import { AuthShell } from './AuthShell';
+import { Icon } from './Icon';
+import own from './EmailForm.module.css';
 import styles from './ui.module.css';
 
 type EmailRequest = { email: string; locale: 'ka' | 'en' };
@@ -20,6 +22,7 @@ export function EmailForm({
   sent,
   schema,
   send,
+  tab,
   children,
 }: {
   title: string;
@@ -27,6 +30,8 @@ export function EmailForm({
   sent: string;
   schema: Parameters<typeof useForm<EmailRequest>>[0]['schema'];
   send: (input: EmailRequest) => Promise<void>;
+  /** Shows the switch between signing in and signing up, which replaces the link below the form. */
+  tab?: 'register';
   children?: React.ReactNode;
 }) {
   const t = useTranslations('CheckEmail');
@@ -44,19 +49,20 @@ export function EmailForm({
 
   if (sentTo) {
     return (
-      <Page title={t('title')} focusTitle>
+      <AuthShell title={t('title')} focusTitle>
         <p>{sent}</p>
-        <p>
+        <p className={own.address}>
+          <Icon name="mail" />
           <strong>{sentTo}</strong>
         </p>
         <p className={styles.hint}>{t('spam')}</p>
         {children}
-      </Page>
+      </AuthShell>
     );
   }
 
   return (
-    <Page title={title}>
+    <AuthShell title={title} tab={tab}>
       <form {...formProps} className={styles.stack}>
         <FormAlert errors={errors} fields={['email']} />
         <TextField
@@ -72,7 +78,7 @@ export function EmailForm({
           {submit}
         </SubmitButton>
       </form>
-      {children}
-    </Page>
+      {!tab && children}
+    </AuthShell>
   );
 }

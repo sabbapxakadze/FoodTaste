@@ -2,12 +2,23 @@
   height: 16rem;
   /* Keeps the map's own layers below the rest of the page. */
   isolation: isolate;
+  overflow: hidden;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
 }
 
 .marker {
   stroke: var(--color-accent);
   fill: var(--color-accent);
   fill-opacity: 0.6;
+}
+
+/* The map's own controls follow the theme. */
+.map :global(.leaflet-bar a),
+.map :global(.leaflet-control-attribution),
+.map :global(.leaflet-control-attribution a) {
+  background: var(--color-surface);
+  color: var(--color-text);
+  border-color: var(--color-border);
 }

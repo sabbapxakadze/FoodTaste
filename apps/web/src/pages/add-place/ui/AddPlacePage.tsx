@@ -24,7 +24,7 @@ export async function AddPlacePage({ searchParams }: Props) {
   const cities = await getCities();
 
   return (
-    <Page title={t('title')}>
+    <Page title={t('title')} lead={t('description')} wide>
       <AddPlaceForm cities={cities} initial={typeof city === 'string' ? city : undefined} />
     </Page>
   );

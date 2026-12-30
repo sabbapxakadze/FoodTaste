@@ -11,7 +11,7 @@ export async function generateMetadata() {
 export async function NearbyPage() {
   const t = await getTranslations('Nearby');
   return (
-    <Page title={t('title')}>
+    <Page wide title={t('title')}>
       <Nearby />
     </Page>
   );

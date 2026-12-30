@@ -4,6 +4,7 @@ import {
   dishRatingSummarySchema,
   errorResponseSchema,
   healthResponseSchema,
+  highlightsSchema,
   logListSchema,
   logPhotoSchema,
   logSchema,
@@ -223,6 +224,10 @@ export function createApiClient(baseUrl = '') {
 
     createDish: (slug: string, input: CreateDishRequest) =>
       add(`/places/${part(slug)}/dishes`, input),
+
+    /** Both of country and city, or neither. */
+    getHighlights: (input: { country?: string; city?: string } = {}) =>
+      read(highlightsSchema, `/highlights${query(input)}`),
 
     getPlaceScores: (slug: string) => read(placeScoresSchema, `/places/${part(slug)}/scores`),
 

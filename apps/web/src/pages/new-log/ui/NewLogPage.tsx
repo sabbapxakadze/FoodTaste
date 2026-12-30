@@ -37,7 +37,7 @@ export async function NewLogPage(props: Props) {
   const chosen = place.dishes.find((found) => found.slug === dish)?.slug;
 
   return (
-    <Page title={t('title', { place: localName(place, await getLocale()).text })}>
+    <Page wide title={t('title', { place: localName(place, await getLocale()).text })}>
       <NewLogForm
         // A new form for another place or dish, not the old one with its typed values.
         key={`${place.slug} ${chosen ?? ''}`}

@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, asc, desc, eq, inArray, isNull, or, sql, type SQL, type SQLWrapper } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNotNull, isNull, or, sql, type SQL, type SQLWrapper } from 'drizzle-orm';
 import { DATABASE, type Database, type Executor } from '../../infra/database.js';
 import { logPhotos, logs } from '../../infra/schema.js';
 
@@ -122,6 +122,36 @@ export class LogsRepository {
       .from(logPhotos)
       .where(inArray(logPhotos.logId, logIds))
       .orderBy(asc(logPhotos.position));
+  }
+
+  /** One photo for each dish: from its latest visit among the logs that match. */
+  newestDishPhotos(dishIds: string[], where: SQL | undefined) {
+    return this.db
+      .selectDistinctOn([logs.dishId], {
+        dishId: logs.dishId,
+        id: logPhotos.id,
+        width: logPhotos.width,
+        height: logPhotos.height,
+      })
+      .from(logPhotos)
+      .innerJoin(logs, eq(logs.id, logPhotos.logId))
+      .where(and(inArray(logs.dishId, dishIds), where))
+      .orderBy(logs.dishId, desc(logs.visitedOn), desc(logs.id), asc(logPhotos.position));
+  }
+
+  /** One photo for each place: from its latest visit to a dish, among the logs that match. */
+  newestPlacePhotos(where: SQL | undefined) {
+    return this.db
+      .selectDistinctOn([logs.placeId], {
+        dishId: logs.dishId,
+        id: logPhotos.id,
+        width: logPhotos.width,
+        height: logPhotos.height,
+      })
+      .from(logPhotos)
+      .innerJoin(logs, eq(logs.id, logPhotos.logId))
+      .where(and(isNotNull(logs.dishId), where))
+      .orderBy(logs.placeId, desc(logs.visitedOn), desc(logs.id), asc(logPhotos.position));
   }
 
   async findPhoto(id: string, executor: Executor = this.db) {

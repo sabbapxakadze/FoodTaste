@@ -4,6 +4,7 @@ import { PASSWORD_MAX, PASSWORD_MIN, passwordRules } from '@foodtaste/contracts'
 import { useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
 import { useFieldErrorText } from './errorText';
+import { Icon } from './Icon';
 import styles from './ui.module.css';
 
 const rules = Object.entries(passwordRules) as [keyof typeof passwordRules, RegExp][];
@@ -33,7 +34,7 @@ export function PasswordField({
   return (
     <div className={styles.field}>
       <label htmlFor={id}>{label}</label>
-      <div className={styles.row}>
+      <div className={styles.inputWrap}>
         <input
           id={id}
           name={name}
@@ -50,13 +51,16 @@ export function PasswordField({
         />
         <button
           type="button"
-          className={styles.secondary}
+          className={styles.inputAction}
           aria-controls={id}
           aria-pressed={shown}
           aria-label={t('showLabel')}
+          title={t(shown ? 'hide' : 'show')}
+          // A press on the button must not take the caret out of the field.
+          onMouseDown={(event) => event.preventDefault()}
           onClick={() => setShown(!shown)}
         >
-          {t(shown ? 'hide' : 'show')}
+          <Icon name={shown ? 'eyeOff' : 'eye'} />
         </button>
       </div>
       {error && (
@@ -70,10 +74,11 @@ export function PasswordField({
             const met = pattern.test(value);
             return (
               <li key={rule} className={met ? styles.met : styles.missing}>
-                <span aria-hidden="true">{met ? '✓ ' : '• '}</span>
-                {t(`rules.${rule}`, { min: PASSWORD_MIN, max: PASSWORD_MAX })}
-                {' – '}
-                {t(met ? 'met' : 'missing')}
+                <Icon name={met ? 'check' : 'dot'} />
+                <span>
+                  {t(`rules.${rule}`, { min: PASSWORD_MIN, max: PASSWORD_MAX })}
+                  <span className={styles.srOnly}> {t(met ? 'met' : 'missing')}</span>
+                </span>
               </li>
             );
           })}

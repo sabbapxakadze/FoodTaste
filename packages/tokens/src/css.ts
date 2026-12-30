@@ -26,10 +26,14 @@ export function toCss(): string {
     ...variables('duration', duration, (value) => `${value}ms`),
     ...variables('easing', easing, (value) => `cubic-bezier(${value.join(', ')})`),
   ];
-  const dark = variables('color', darkColor, String).map((line) => `  ${line}`);
+  const dark = variables('color', darkColor, String);
+  const nested = dark.map((line) => `  ${line}`);
+  // The system decides, unless the reader picked a theme (data-theme on <html>).
   return [
     `:root {\n${light.join('\n')}\n}`,
-    `@media (prefers-color-scheme: dark) {\n  :root {\n${dark.join('\n')}\n  }\n}`,
+    `@media (prefers-color-scheme: dark) {\n  :root:not([data-theme='light']) {\n${nested.join('\n')}\n  }\n}`,
+    `:root[data-theme='light'] {\n  color-scheme: light;\n}`,
+    `:root[data-theme='dark'] {\n  color-scheme: dark;\n${dark.join('\n')}\n}`,
     '',
   ].join('\n');
 }

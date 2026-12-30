@@ -6,7 +6,7 @@ import { useSession } from '../../../entities/session';
 import { api } from '../../../shared/api';
 import { Link, useRouter } from '../../../shared/i18n';
 import { useForm, useFragmentToken, useHydrated } from '../../../shared/lib';
-import { FormAlert, Page, PasswordField, styles, SubmitButton } from '../../../shared/ui';
+import { FormAlert, AuthShell, PasswordField, styles, SubmitButton, TokenState } from '../../../shared/ui';
 
 export function ResetPasswordPage() {
   const t = useTranslations('ResetPassword');
@@ -27,20 +27,14 @@ export function ResetPasswordPage() {
     },
   });
   const again = (
-    <Link className={styles.link} href="/forgot-password">
+    <Link className={styles.secondary} href="/forgot-password">
       {t('startAgain')}
     </Link>
   );
 
   return (
-    <Page title={t('title')}>
-      {token === null && (
-        <>
-          <p>{t('noToken')}</p>
-          {again}
-        </>
-      )}
-      {token && (
+    <AuthShell title={t('title')}>
+      <TokenState token={token} missing={t('noToken')} action={again}>
         <form {...formProps} className={styles.stack}>
           <FormAlert errors={errors} fields={['password']}>
             {errors.fields.token && again}
@@ -55,7 +49,7 @@ export function ResetPasswordPage() {
             {t('submit')}
           </SubmitButton>
         </form>
-      )}
-    </Page>
+      </TokenState>
+    </AuthShell>
   );
 }

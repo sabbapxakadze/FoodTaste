@@ -14,7 +14,8 @@ import {
   useForm,
   useHydrated,
 } from '../../../shared/lib';
-import { FormAlert, SelectField, styles, SubmitButton, TextField } from '../../../shared/ui';
+import { ChoiceField, FormAlert, SelectField, styles, SubmitButton, TextField } from '../../../shared/ui';
+import own from './AddDishForm.module.css';
 
 interface Props {
   place: string;
@@ -80,45 +81,53 @@ function Form({ place, branches, currency, fromLog }: Props) {
   return (
     <form
       {...formProps}
-      className={styles.stack}
+      className={own.form}
       onChange={(event) => {
         const name = (event.target as Element).getAttribute('name') ?? '';
         if (['nameKa', 'nameEn'].includes(name)) similar.reset();
       }}
     >
       <FormAlert errors={errors} fields={FIELDS} />
-      <p className={styles.hint}>{t('nameHelp')}</p>
-      <TextField label={t('nameKa')} name="nameKa" lang="ka" maxLength={120} error={errors.fields.nameKa} />
-      <TextField label={t('nameEn')} name="nameEn" lang="en" maxLength={120} error={errors.fields.nameEn} />
-      <SelectField label={t('category')} name="category">
-        {dishCategorySchema.options.map((value) => (
-          <option key={value} value={value}>
-            {tPlace(`dishCategory.${value}`)}
-          </option>
-        ))}
-      </SelectField>
-      {branches.length > 1 && (
-        <SelectField
-          label={t('branch')}
-          hint={t('branchHint')}
-          name="branchId"
-          value={branchId}
-          onChange={(event) => setBranchId(event.target.value)}
-        >
-          <option value="">{t('noBranch')}</option>
-          {branches.map((b) => (
-            <option key={b.id} value={b.id}>
-              {localAddress(b, locale).text || `${b.lat.toFixed(4)}, ${b.lng.toFixed(4)}`}
-            </option>
-          ))}
-        </SelectField>
-      )}
-      <TextField
-        label={currency ? t('priceIn', { currency }) : t('price')}
-        name="price"
-        inputMode="decimal"
-        error={errors.fields.price}
-      />
+      <fieldset className={styles.group}>
+        <legend>{t('nameGroup')}</legend>
+        <p className={styles.hint}>{t('nameHelp')}</p>
+        <TextField label={t('nameKa')} name="nameKa" lang="ka" maxLength={120} error={errors.fields.nameKa} />
+        <TextField label={t('nameEn')} name="nameEn" lang="en" maxLength={120} error={errors.fields.nameEn} />
+        <ChoiceField
+          label={t('category')}
+          name="category"
+          defaultValue={dishCategorySchema.options[0]}
+          options={dishCategorySchema.options.map((value) => ({
+            value,
+            label: tPlace(`dishCategory.${value}`),
+          }))}
+        />
+      </fieldset>
+      <fieldset className={styles.group}>
+        <legend>{t('priceGroup')}</legend>
+        {branches.length > 1 && (
+          <SelectField
+            label={t('branch')}
+            hint={t('branchHint')}
+            name="branchId"
+            value={branchId}
+            onChange={(event) => setBranchId(event.target.value)}
+          >
+            <option value="">{t('noBranch')}</option>
+            {branches.map((b) => (
+              <option key={b.id} value={b.id}>
+                {localAddress(b, locale).text || `${b.lat.toFixed(4)}, ${b.lng.toFixed(4)}`}
+              </option>
+            ))}
+          </SelectField>
+        )}
+        <TextField
+          label={currency ? t('priceIn', { currency }) : t('price')}
+          name="price"
+          inputMode="decimal"
+          error={errors.fields.price}
+        />
+      </fieldset>
       {similar.similar ? (
         <SimilarList
           entries={similar.similar}

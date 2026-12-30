@@ -25,7 +25,7 @@ export async function EditLogPage({ params }: Props) {
   if (!isUuid(id)) notFound();
   const t = await getTranslations('EditLog');
   return (
-    <Page title={t('title')}>
+    <Page wide title={t('title')}>
       <EditLog key={id} id={id} />
     </Page>
   );

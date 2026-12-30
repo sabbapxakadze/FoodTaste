@@ -8,7 +8,16 @@ import { api } from '../../../shared/api';
 import { routing } from '../../../shared/config';
 import { useRouter } from '../../../shared/i18n';
 import { useForm, useHydrated } from '../../../shared/lib';
-import { FormAlert, styles, SubmitButton, TextArea, TextField } from '../../../shared/ui';
+import {
+  ChoiceField,
+  FormAlert,
+  Icon,
+  styles,
+  SubmitButton,
+  TextArea,
+  TextField,
+} from '../../../shared/ui';
+import own from './Account.module.css';
 
 // Each language is written in itself, so it is not translated.
 const languages = { ka: 'ქართული', en: 'English' } as const;
@@ -42,7 +51,7 @@ export function ProfileForm({ me }: { me: MeResponse }) {
   });
 
   return (
-    <section className={styles.section}>
+    <section className={own.section}>
       <h2 className={styles.heading}>{t('title')}</h2>
       <form {...formProps} className={styles.stack} onChange={() => setSaved(false)}>
         <FormAlert errors={errors} fields={FIELDS} />
@@ -62,35 +71,32 @@ export function ProfileForm({ me }: { me: MeResponse }) {
           maxLength={500}
           error={errors.fields.bio}
         />
-        <fieldset className={styles.field}>
-          <legend>{t('language')}</legend>
-          {routing.locales.map((value) => (
-            <label key={value} className={styles.row} lang={value}>
-              <input type="radio" name="locale" value={value} defaultChecked={me.locale === value} />
-              {languages[value]}
-            </label>
-          ))}
-        </fieldset>
-        <fieldset className={styles.field}>
-          <legend>{t('visibility')}</legend>
-          {(['public', 'private'] as const).map((value) => (
-            <label key={value} className={styles.row}>
-              <input
-                type="radio"
-                name="visibility"
-                value={value}
-                defaultChecked={me.isPrivate === (value === 'private')}
-              />
-              {t(value)}
-            </label>
-          ))}
-        </fieldset>
-        <SubmitButton pending={pending} ready={ready}>
-          {t('save')}
-        </SubmitButton>
-        <p className={saved ? styles.notice : undefined} role="status">
-          {saved && t('saved')}
-        </p>
+        <ChoiceField
+          label={t('language')}
+          name="locale"
+          defaultValue={me.locale}
+          options={routing.locales.map((value) => ({ value, label: languages[value], lang: value }))}
+        />
+        <ChoiceField
+          label={t('visibility')}
+          name="visibility"
+          defaultValue={me.isPrivate ? 'private' : 'public'}
+          options={(['public', 'private'] as const).map((value) => ({ value, label: t(value) }))}
+          stacked
+        />
+        <div className={styles.actions}>
+          <SubmitButton pending={pending} ready={ready}>
+            {t('save')}
+          </SubmitButton>
+          <p className={saved ? own.done : own.quietStatus} role="status">
+            {saved && (
+              <>
+                <Icon name="check" />
+                {t('saved')}
+              </>
+            )}
+          </p>
+        </div>
       </form>
     </section>
   );

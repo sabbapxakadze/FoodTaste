@@ -1,19 +1,21 @@
-// Demo ratings for design work: `pnpm seed:demo`, and `pnpm seed:demo remove` to undo.
+// Demo dishes and ratings for design work: `pnpm seed:demo`, and `pnpm seed:demo remove` to undo.
 // Everything it makes belongs to users named demo_*. It only runs against a local database.
+// Running it again adds only what is missing.
 import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
-import { and, eq, like } from 'drizzle-orm';
+import { and, eq, inArray, like } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import pg from 'pg';
 import sharp from 'sharp';
 import { AppModule } from '../app.module.js';
 import { loadConfig } from '../infra/config.js';
-import { branches, dishes, logs, places, users } from '../infra/schema.js';
+import { branches, cities, dishes, logPhotos, logs, places, users } from '../infra/schema.js';
 import { LogsService } from '../modules/logs/logs.service.js';
 import { PhotosService } from '../modules/logs/photos.service.js';
+import { AdditionsService } from '../modules/places/additions.service.js';
 
 const [PLACE, DISH] = ['bravo', 'civiki'];
 const IP = '127.0.0.1';
@@ -28,6 +30,124 @@ const PEOPLE: [string, number, boolean, string, string?][] = [
   ['sandro', 8, false, 'Tasty, but I would pay a bit less.'],
   ['keti', 9, true, 'სწრაფად მოამზადეს, ცხელი იყო.'],
   ['dato', 8, true, 'Solid late lunch.'],
+];
+
+/** [demo user, rating, worth it, review] */
+type Rating = [string, number, boolean, string];
+
+interface DemoDish {
+  place: string;
+  nameKa: string;
+  nameEn: string;
+  category: 'food' | 'drink' | 'dessert';
+  price: string;
+  /** A file in the demo photos folder. Drinks and desserts have none that would fit. */
+  photo?: number;
+  ratings: Rating[];
+}
+
+/** On real places of the Kutaisi import. The dishes and everything about them are made up. */
+const DISHES: DemoDish[] = [
+  {
+    place: 'bikentia-s-kebabery',
+    nameKa: 'საქონლის შაურმა',
+    nameEn: 'Beef shawarma',
+    category: 'food',
+    price: '12.00',
+    photo: 2,
+    ratings: [
+      ['nino', 9, true, 'ხორცი წვნიანია და ბოსტნეული ახალი.'],
+      ['luka', 8, true, 'Plenty of meat, not just bread and salad.'],
+      ['gio', 9, true, 'საუკეთესო შაურმაა, რაც აქ მიჭამია.'],
+      ['keti', 8, true, 'Fresh and hot. The sauce could be stronger.'],
+      ['dato', 9, true, 'Worth the walk.'],
+    ],
+  },
+  {
+    place: 'bikentia-s-kebabery',
+    nameKa: 'ქაბაბი ლავაშში',
+    nameEn: 'Kebab in lavash',
+    category: 'food',
+    price: '10.00',
+    photo: 2,
+    ratings: [
+      ['ana', 8, true, 'Smoky and simple, the way it should be.'],
+      ['mari', 7, true, 'გემრიელია, ოღონდ ცოტა მარილიანი.'],
+      ['sandro', 7, false, 'Good, but small for the price.'],
+    ],
+  },
+  {
+    place: 'shaurma-nakverchkhalze-tasty-spot-burger',
+    nameKa: 'ქათმის შაურმა თეფშზე',
+    nameEn: 'Chicken shawarma plate',
+    category: 'food',
+    price: '18.50',
+    photo: 3,
+    ratings: [
+      ['nino', 10, true, 'ორისთვისაც საკმარისია. აუცილებლად დავბრუნდები.'],
+      ['ana', 9, true, 'Huge portion and the garlic sauce is great.'],
+      ['gio', 8, true, 'კარტოფილი ხრაშუნა იყო, ქათამი რბილი.'],
+      ['mari', 9, true, 'Come hungry.'],
+    ],
+  },
+  {
+    place: 'shaurma-nakverchkhalze-tasty-spot-burger',
+    nameKa: 'ჩილი ჰოთ-დოგი',
+    nameEn: 'Chili hot dog',
+    category: 'food',
+    price: '9.00',
+    photo: 1,
+    ratings: [
+      ['luka', 8, true, 'Proper kick from the peppers.'],
+      ['keti', 7, true, 'ცხარეა, მაგრამ გემრიელი.'],
+      ['sandro', 6, false, 'Toppings fell everywhere. Taste was fine.'],
+      ['dato', 8, true, 'Great late snack.'],
+    ],
+  },
+  {
+    place: 'dino-express',
+    nameKa: 'ჰოთ-დოგი მდოგვით',
+    nameEn: 'Mustard hot dog',
+    category: 'food',
+    price: '6.50',
+    photo: 4,
+    ratings: [
+      ['dato', 7, true, 'Quick, cheap, does the job.'],
+      ['mari', 6, true, 'ჩვეულებრივი ჰოთ-დოგია, სწრაფად მზადდება.'],
+    ],
+  },
+  {
+    place: 'cafe-sweet-life',
+    nameKa: 'თაფლის ნამცხვარი',
+    nameEn: 'Honey cake',
+    category: 'dessert',
+    price: '7.00',
+    ratings: [
+      ['ana', 10, true, 'Soft layers and not too sweet.'],
+      ['keti', 9, true, 'ბებიას ნამცხვარს მაგონებს.'],
+      ['nino', 9, true, 'ყავასთან ერთად იდეალურია.'],
+      ['luka', 8, true, 'A generous slice.'],
+    ],
+  },
+  {
+    place: 'cafe-sweet-life',
+    nameKa: 'ტარხუნის ლიმონათი',
+    nameEn: 'Tarragon lemonade',
+    category: 'drink',
+    price: '5.00',
+    ratings: [
+      ['gio', 8, true, 'ცივი და გამაგრილებელი.'],
+      ['sandro', 7, true, 'Nice, a bit too sweet for me.'],
+    ],
+  },
+  {
+    place: 'cafe-sweet-life',
+    nameKa: 'თურქული ყავა',
+    nameEn: 'Turkish coffee',
+    category: 'drink',
+    price: '4.00',
+    ratings: [['mari', 8, true, 'Strong and served properly.']],
+  },
 ];
 
 /** A drawn sandwich on a plate: ours, and plainly not a photograph. */
@@ -63,59 +183,168 @@ const pool = new pg.Pool({ connectionString: config.DATABASE_URL });
 const db = drizzle(pool);
 const app = await NestFactory.createApplicationContext(AppModule, { logger: ['error'] });
 const logService = app.get(LogsService);
+const photos = app.get(PhotosService);
+const additions = app.get(AdditionsService);
 const demoUsers = like(users.username, 'demo\\_%');
+
+async function demoUser(name: string) {
+  const username = `demo_${name}`;
+  await db
+    .insert(users)
+    .values({
+      email: `${username}@example.com`,
+      username,
+      displayName: `${name[0]!.toUpperCase()}${name.slice(1)} (demo)`,
+      emailVerifiedAt: new Date(),
+      ageConfirmedAt: new Date(),
+    })
+    .onConflictDoNothing();
+  const [user] = await db.select({ id: users.id }).from(users).where(eq(users.username, username));
+  return user!.id;
+}
+
+/** The demo person's log of the dish, added if it is not there yet, with its photo. */
+async function ensureLog(
+  userId: string,
+  dishId: string,
+  input: Parameters<LogsService['create']>[1],
+  picture?: () => Promise<Buffer>,
+) {
+  const [found] = await db
+    .select({ id: logs.id })
+    .from(logs)
+    .where(and(eq(logs.userId, userId), eq(logs.dishId, dishId)))
+    .limit(1);
+  const { id } = found ?? (await logService.create(userId, input, IP));
+  // Also completes a log whose upload failed in an earlier run.
+  if (picture && (await db.$count(logPhotos, eq(logPhotos.logId, id))) === 0) {
+    await photos.add(userId, id, 'image/jpeg', picture, IP);
+  }
+  return found ? 0 : 1;
+}
+
+/** The given file, or the drawing if it is not there. */
+async function picture(number: number, background: string) {
+  const own = `${PHOTOS}${number}.jpg`;
+  return existsSync(own) ? readFile(own) : render(background);
+}
+
+/** Spread over the last weeks, so the lists look like real use. */
+const daysAgo = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10);
+
+async function seedCivikiLogs() {
+  const [found] = await db
+    .select({ branchId: branches.id, dishId: dishes.id })
+    .from(branches)
+    .innerJoin(places, eq(places.id, branches.placeId))
+    .innerJoin(dishes, eq(dishes.placeId, places.id))
+    .where(and(eq(places.slug, PLACE), eq(dishes.slug, DISH)));
+  if (!found) throw new Error(`There is no dish "${DISH}" at "${PLACE}" yet.`);
+  let added = 0;
+  let pictured = 0;
+  for (const [index, [name, rating, worthIt, review, background]] of PEOPLE.entries()) {
+    const file = background ? ++pictured : 0;
+    added += await ensureLog(
+      await demoUser(name),
+      found.dishId,
+      { branchId: found.branchId, dishSlug: DISH, rating, worthIt, review, visitedOn: daysAgo((index + 1) * 3) },
+      background ? () => picture(file, background) : undefined,
+    );
+  }
+  return added;
+}
+
+async function seedDishes() {
+  let added = 0;
+  let visit = 0;
+  for (const dish of DISHES) {
+    const [branch] = await db
+      .select({ id: branches.id, placeId: places.id })
+      .from(branches)
+      .innerJoin(places, eq(places.id, branches.placeId))
+      .innerJoin(cities, eq(cities.id, branches.cityId))
+      .where(and(eq(places.slug, dish.place), eq(cities.slug, 'kutaisi'), eq(branches.status, 'active')))
+      .limit(1);
+    if (!branch) {
+      console.log(`Skipped "${dish.nameEn}": no place "${dish.place}" in Kutaisi.`);
+      continue;
+    }
+
+    const where = and(eq(dishes.placeId, branch.placeId), eq(dishes.nameEn, dish.nameEn));
+    let [row] = await db.select({ id: dishes.id, slug: dishes.slug }).from(dishes).where(where);
+    if (!row) {
+      await additions.addDish(
+        await demoUser(dish.ratings[0]![0]),
+        dish.place,
+        {
+          nameKa: dish.nameKa,
+          nameEn: dish.nameEn,
+          category: dish.category,
+          branchId: branch.id,
+          confirmedNotDuplicate: true,
+        },
+        IP,
+      );
+      [row] = await db.select({ id: dishes.id, slug: dishes.slug }).from(dishes).where(where);
+    }
+
+    for (const [index, [name, rating, worthIt, review]] of dish.ratings.entries()) {
+      const { photo } = dish;
+      added += await ensureLog(
+        await demoUser(name),
+        row!.id,
+        {
+          branchId: branch.id,
+          dishSlug: row!.slug,
+          rating,
+          worthIt,
+          price: dish.price,
+          review,
+          visitedOn: daysAgo(1 + ((visit++ * 5) % 29)),
+        },
+        // Two photos at most per dish, so that four files do not repeat too much.
+        photo && index < 2 ? () => picture(photo, '#2f3a33') : undefined,
+      );
+    }
+  }
+  return added;
+}
+
+async function remove() {
+  const rows = await db
+    .select({ id: logs.id, userId: logs.userId })
+    .from(logs)
+    .innerJoin(users, eq(users.id, logs.userId))
+    .where(demoUsers);
+  // Through the service, so scores and photo files follow.
+  for (const row of rows) await logService.remove(row.userId, row.id);
+
+  // Only dishes this script made: one of its names, added by a demo user. Before the users go,
+  // because that empties "added by".
+  const made = await db
+    .select({ id: dishes.id, nameEn: dishes.nameEn })
+    .from(dishes)
+    .innerJoin(users, eq(users.id, dishes.createdBy))
+    .where(and(demoUsers, inArray(dishes.nameEn, DISHES.map((dish) => dish.nameEn))));
+  let removed = 0;
+  for (const dish of made) {
+    if ((await db.$count(logs, eq(logs.dishId, dish.id))) > 0) {
+      console.log(`Kept the dish "${dish.nameEn}": someone who is not a demo user has logged it.`);
+      continue;
+    }
+    await db.delete(dishes).where(eq(dishes.id, dish.id));
+    removed++;
+  }
+
+  await db.delete(users).where(demoUsers);
+  console.log(`Removed ${rows.length} demo logs, ${removed} demo dishes and the demo users.`);
+}
 
 try {
   if (process.argv[2] === 'remove') {
-    const rows = await db
-      .select({ id: logs.id, userId: logs.userId })
-      .from(logs)
-      .innerJoin(users, eq(users.id, logs.userId))
-      .where(demoUsers);
-    // Through the service, so scores and photo files follow.
-    for (const row of rows) await logService.remove(row.userId, row.id);
-    await db.delete(users).where(demoUsers);
-    console.log(`Removed ${rows.length} demo logs and their users.`);
+    await remove();
   } else {
-    const [branch] = await db
-      .select({ id: branches.id })
-      .from(branches)
-      .innerJoin(places, eq(places.id, branches.placeId))
-      .innerJoin(dishes, eq(dishes.placeId, places.id))
-      .where(and(eq(places.slug, PLACE), eq(dishes.slug, DISH)));
-    if (!branch) throw new Error(`There is no dish "${DISH}" at "${PLACE}" yet.`);
-    const photos = app.get(PhotosService);
-    let added = 0;
-    let pictured = 0;
-    for (const [index, [name, rating, worthIt, review, background]] of PEOPLE.entries()) {
-      // Spread over the last weeks, so the list looks like real use.
-      const visitedOn = new Date(Date.now() - (index + 1) * 3 * 86_400_000).toISOString().slice(0, 10);
-      const username = `demo_${name}`;
-      const [user] = await db
-        .insert(users)
-        .values({
-          email: `${username}@example.com`,
-          username,
-          displayName: `${name[0]!.toUpperCase()}${name.slice(1)} (demo)`,
-          emailVerifiedAt: new Date(),
-          ageConfirmedAt: new Date(),
-        })
-        .onConflictDoNothing()
-        .returning({ id: users.id });
-      // Already there from an earlier run.
-      if (!user) continue;
-      const { id } = await logService.create(
-        user.id,
-        { branchId: branch.id, dishSlug: DISH, rating, worthIt, review, visitedOn },
-        IP,
-      );
-      if (background) {
-        const own = `${PHOTOS}${++pictured}.jpg`;
-        const file = existsSync(own) ? await readFile(own) : await render(background);
-        await photos.add(user.id, id, 'image/jpeg', async () => file, IP);
-      }
-      added++;
-    }
+    const added = (await seedCivikiLogs()) + (await seedDishes());
     console.log(`Added ${added} demo logs.`);
   }
 } finally {

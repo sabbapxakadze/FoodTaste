@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { api } from '../../../shared/api';
 import { useForm, useHydrated } from '../../../shared/lib';
 import { FormAlert, PasswordField, styles, SubmitButton } from '../../../shared/ui';
+import own from './Account.module.css';
 
 interface Props {
   me: MeResponse;
@@ -25,14 +26,21 @@ export function DeleteAccount({ me, onDeleting }: Props) {
   }, [open]);
 
   return (
-    <section className={styles.section}>
+    <section className={own.section}>
       <h2 className={styles.heading}>{t('title')}</h2>
       {open ? (
         <Confirmation me={me} onDeleting={onDeleting} onCancel={() => setOpen(false)} />
       ) : (
-        <button ref={opener} type="button" className={styles.secondary} onClick={() => setOpen(true)}>
-          {t('open')}
-        </button>
+        <div className={styles.actions}>
+          <button
+            ref={opener}
+            type="button"
+            className={styles.dangerOutline}
+            onClick={() => setOpen(true)}
+          >
+            {t('open')}
+          </button>
+        </div>
       )}
     </section>
   );
@@ -64,7 +72,7 @@ function Confirmation({ me, onDeleting, onCancel }: Props & { onCancel: () => vo
   useEffect(() => warning.current?.focus(), []);
 
   return (
-    <form {...formProps} className={styles.stack}>
+    <form {...formProps} className={own.confirm}>
       <p ref={warning} tabIndex={-1}>
         {t('warning')}
       </p>
@@ -84,12 +92,14 @@ function Confirmation({ me, onDeleting, onCancel }: Props & { onCancel: () => vo
           <PasswordField label={t('password')} name="password" error={errors.fields.password} />
         </>
       )}
-      <SubmitButton pending={pending} ready={ready} danger>
-        {t('confirm')}
-      </SubmitButton>
-      <button type="button" className={styles.secondary} disabled={pending} onClick={onCancel}>
-        {t('cancel')}
-      </button>
+      <div className={styles.actions}>
+        <SubmitButton pending={pending} ready={ready} danger>
+          {t('confirm')}
+        </SubmitButton>
+        <button type="button" className={styles.secondary} disabled={pending} onClick={onCancel}>
+          {t('cancel')}
+        </button>
+      </div>
     </form>
   );
 }

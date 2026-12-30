@@ -2,37 +2,46 @@ import type { PlaceSummary } from '@foodtaste/contracts';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '../../../shared/i18n';
 import { localAddress } from '../../../shared/lib/names';
-import { Name, styles } from '../../../shared/ui';
+import { Name } from '../../../shared/ui';
+import own from './PlaceItem.module.css';
 
-/** One place in a list. `extra` is a line such as a distance. */
+/**
+ * One place as a row, inside a CardGrid. A photo of one of its dishes sits at the end of the row,
+ * so the names line up whether there is one or not.
+ */
 export function PlaceItem({
   place,
   country,
   city,
-  extra,
+  photo,
 }: {
   place: PlaceSummary;
   country: string;
   city: string;
-  extra?: string;
+  /** Address of the picture, ready for an image tag. */
+  photo?: string;
 }) {
   const t = useTranslations('Places');
   const locale = useLocale();
   const address = localAddress(place, locale);
 
   return (
-    <li className={styles.item}>
-      <Link className={styles.link} href={`/${country}/${city}/${place.slug}`}>
-        <Name of={place} />
-      </Link>
-      {place.status === 'closed' && <span className={styles.badge}>{t('closed')}</span>}
-      <span className={styles.hint}>{t(`category.${place.category}`)}</span>
-      {address.text && (
-        <span className={styles.hint} lang={address.lang}>
-          {address.text}
+    <li className={own.card}>
+      <Link className={own.link} href={`/${country}/${city}/${place.slug}`}>
+        <span className={own.words}>
+          <span className={own.name}>
+            <Name of={place} />
+          </span>
+          <span className={own.meta}>{t(`category.${place.category}`)}</span>
+          {address.text && (
+            <span className={own.meta} lang={address.lang}>
+              {address.text}
+            </span>
+          )}
+          {place.status === 'closed' && <span className={own.closed}>{t('closed')}</span>}
         </span>
-      )}
-      {extra && <span className={styles.hint}>{extra}</span>}
+        {photo && <img className={own.photo} src={photo} alt="" loading="lazy" />}
+      </Link>
     </li>
   );
 }

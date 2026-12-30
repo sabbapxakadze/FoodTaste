@@ -1,0 +1,12 @@
+/* Where the message went. */
+.address {
+  display: flex;
+  align-items: center;
+  gap: var(--space-ms);
+  margin: 0;
+  padding: var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  overflow-wrap: anywhere;
+}

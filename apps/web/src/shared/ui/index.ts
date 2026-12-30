@@ -1,7 +1,7 @@
 import styles from './ui.module.css';
 
 export { useErrorText, useFieldErrorText } from './errorText';
-export { Checkbox, SubmitButton, TextArea, TextField } from './fields';
+export { Checkbox, ChoiceField, SubmitButton, TextArea, TextField } from './fields';
 export { FormAlert } from './FormAlert';
 export { MapView, type Point } from './MapView';
 export { Name } from './Name';
@@ -11,3 +11,7 @@ export { SelectField } from './SelectField';
 export { styles };
 export { EmailForm } from './EmailForm';
 export { NewProfileFields } from './ProfileFields';
+export { CardGrid, DishCard } from './DishCard';
+export { AuthShell } from './AuthShell';
+export { Icon } from './Icon';
+export { TokenState } from './TokenState';

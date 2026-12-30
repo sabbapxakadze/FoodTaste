@@ -1,6 +1,7 @@
 // Server Components only: public pages are rendered on the server, so that search engines can read
 // them. The server calls the API directly; nothing here may be imported by a client component.
 import { createApiClient, ApiError } from '@foodtaste/api-client';
+import type { Highlights } from '@foodtaste/contracts';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 import { isSlug, isUsername } from '../lib/slug';
@@ -60,3 +61,15 @@ export async function getPlaceInCity(country: string, citySlug: string, slug: st
   if (branches.length === 0) notFound();
   return { city, place, branches };
 }
+
+/**
+ * Top dishes and the newest reviews, everywhere or in one city. Pages only decorate themselves
+ * with these, so a failed call shows the page without them instead of an error.
+ */
+export const getHighlights = cache(async (country?: string, city?: string): Promise<Highlights> => {
+  try {
+    return await serverApi.getHighlights(country && city ? { country, city } : {});
+  } catch {
+    return { topDishes: [], recent: [], placePhotos: [] };
+  }
+});
